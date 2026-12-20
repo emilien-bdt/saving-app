@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, CalendarDays, Repeat, StickyNote, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type DueTone, dueLabel } from "../domain/tasks";
 import type { ListItem, MemberItem, TaskItem } from "../view-models";
 import { StarButton } from "./star-button";
@@ -62,11 +62,16 @@ export function TaskRow({ task, ctx, selected, onOpen, handle }: { task: TaskIte
   if (task.note) meta.push(<StickyNote key="note" className="size-3" aria-label="Avec une note" />);
 
   return (
-    <li className={`flex items-center gap-0.5 transition-colors ${selected ? "bg-primary/10" : ""}`}>
+    <li
+      data-selected={selected || undefined}
+      // Paper colour of the note (postit.css): the list's colour, yellow without a list.
+      style={list ? ({ "--note": list.color } as CSSProperties) : undefined}
+      className={`postit-row flex items-center gap-0.5 transition-colors ${selected ? "bg-primary/10" : ""}`}
+    >
       {handle}
       <TaskCheck id={task.id} done={done} title={task.title} late={due?.tone === "overdue"} />
       <button type="button" onClick={() => onOpen?.(task)} className="min-w-0 flex-1 py-2.5 text-left active:opacity-60">
-        <span className={`block truncate text-[17px] leading-[22px] md:text-[15px] ${done ? "text-muted-foreground line-through" : ""}`}>{task.title}</span>
+        <span className={`postit-title block truncate text-[17px] leading-[22px] md:text-[15px] ${done ? "text-muted-foreground line-through" : ""}`}>{task.title}</span>
         {meta.length > 0 ? (
           <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-muted-foreground md:text-[12px]">
             {meta.flatMap((item, index) => (index === 0 ? [item] : [<span key={`sep-${index}`} aria-hidden>·</span>, item]))}

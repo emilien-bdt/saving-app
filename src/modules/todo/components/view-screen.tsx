@@ -279,7 +279,7 @@ export function ViewScreen(props: ScreenProps) {
                 <span className="text-primary normal-case group-open:hidden">Afficher</span>
                 <span className="hidden text-primary normal-case group-open:inline">Masquer</span>
               </summary>
-              <ul className={ios.group}>
+              <ul className={`${ios.group} postit-stack`}>
                 {completed.map((task) => (
                   <TaskRow key={task.id} task={task} ctx={ctx} selected={openTask?.id === task.id} onOpen={open} />
                 ))}

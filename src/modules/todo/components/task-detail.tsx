@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Bell, CalendarDays, Check, ListTree, Repeat, Sun, Trash2, UserRound, X } from "lucide-react";
-import { type ReactNode, useOptimistic, useState, useTransition } from "react";
+import { type CSSProperties, type ReactNode, useOptimistic, useState, useTransition } from "react";
 import { ios } from "@/shared/ui/ios";
 import { addStep, deleteStep, promoteStep, updateStep } from "../actions/steps";
 import { deleteTask, updateTask } from "../actions/tasks";
@@ -188,7 +188,7 @@ export function TaskDetailBody({ task, detail, lists, members, today, onClose }:
 
   return (
     <div className="grid gap-3">
-      <div className={`${ios.card} overflow-hidden`}>
+      <div className={`${ios.card} postit-head overflow-hidden`} style={list ? ({ "--note": list.color } as CSSProperties) : undefined}>
         <div className="flex items-start gap-0.5 pr-1">
           <TaskCheck id={task.id} done={done} title={task.title} />
           <textarea
@@ -339,7 +339,7 @@ export function TaskDetailBody({ task, detail, lists, members, today, onClose }:
         ) : null}
       </div>
 
-      <div className={ios.card}>
+      <div className={`${ios.card} postit-memo`}>
         <label htmlFor={`note-${task.id}`} className="sr-only">
           Note
         </label>

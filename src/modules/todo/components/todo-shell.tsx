@@ -9,6 +9,7 @@ import { getOpenTasks } from "../data/tasks";
 import { inSmartList, SMART_LISTS, type SmartListId } from "../domain/views";
 import { TodoFrame } from "./todo-frame";
 import { TodoSidebar } from "./todo-sidebar";
+import "./postit.css";
 
 /** Module frame: lists on the left (on a phone, the module's first screen), the open list on the right. */
 export async function TodoShell({ children }: { children: ReactNode }) {
@@ -20,6 +21,8 @@ export async function TodoShell({ children }: { children: ReactNode }) {
 
   return (
     <>
+      {/* Marker read by postit.css (:root:has([data-postit])): Post-it palette on the whole page, sheets included. */}
+      <span data-postit hidden />
       <AppTabBar apps={getNavApps(scope.disabledModules)} />
       <TodoFrame sidebar={<TodoSidebar lists={lists} groups={groups} counts={counts} hidden={hidden} pushKey={vapidFromEnv()?.publicKey ?? null} />}>{children}</TodoFrame>
     </>

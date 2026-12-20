@@ -83,6 +83,7 @@
 - Catégories (**lecture seule** pour l'instant), déconnexion.
 
 ### To do — `/todo` (façon Microsoft To Do, étapes 23a-23d)
+- **Style Post-it** (étape 24, choisi le 21/12/2026) : fond de liège, une tâche = un papier collé à la couleur de sa liste (jaune sans liste), titres à la main (Kalam), clair et sombre ; `components/postit.css`, aucune donnée touchée.
 - **iPhone** : `/todo` = les listes (recherche, listes intelligentes, dossiers, mes listes, « Nouvelle liste ») ; une liste s'ouvre en plein écran avec « ‹ Listes » ; bouton **Ajouter une tâche** en bas (fenêtre qui monte, plusieurs tâches à la suite) ; toucher une tâche ouvre son détail en fenêtre ; **balayer** à droite = Ma journée, à gauche = Supprimer.
 - **Ordinateur** : 3 colonnes (listes à gauche, tâches, détail à droite) ; barre « Ajouter une tâche » en haut de la liste.
 - **Listes intelligentes** : Ma journée (date du jour, suggestions 💡), Important, Planifié (En retard / Aujourd'hui / Demain / Cette semaine / Plus tard), Attribuées à moi (si foyer à plusieurs), Toutes, Terminées, Tâches (sans liste). Adresses : `/todo/ma-journee`, `/important`, `/planifie`, `/attribuees`, `/toutes`, `/terminees`, `/taches`, `/todo/liste/<id>`, `/todo/recherche?q=`, détail `?tache=<id>`.
@@ -189,3 +190,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
 | 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
 | 23e | `3726ba1` | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
+| 24 | — | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |

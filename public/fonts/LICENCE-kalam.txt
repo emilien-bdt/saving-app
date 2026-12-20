@@ -1,0 +1,2 @@
+kalam-400.woff2, kalam-700.woff2 — Kalam (latin subset), Copyright 2014 Indian Type Foundry
+(https://github.com/itfoundry/kalam), SIL Open Font License 1.1 (https://openfontlicense.org).

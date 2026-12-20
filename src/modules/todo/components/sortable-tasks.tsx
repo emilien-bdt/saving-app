@@ -204,7 +204,7 @@ export function SortableTasks({
   };
 
   return (
-    <ul ref={listRef} className={`${ios.group} ${drag ? "select-none" : ""}`}>
+    <ul ref={listRef} className={`${ios.group} postit-stack ${drag ? "select-none" : ""}`}>
       {ordered.map((task, index) => {
         const dragging = drag?.id === task.id;
         return (
