@@ -1,6 +1,6 @@
 {
   "name": "save",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -19,6 +19,7 @@
     "import:excel": "tsx scripts/import-excel.ts",
     "import:repas": "tsx scripts/import-repas.ts",
     "auth:hash": "node scripts/hash-password.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

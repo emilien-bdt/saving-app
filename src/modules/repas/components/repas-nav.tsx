@@ -9,11 +9,10 @@ import { MealEditor } from "./meal-editor";
 
 const LINKS: ModuleNavLink[] = [
   { href: "/repas", label: "Semaine", exact: true },
-  { href: "/repas/courses", label: "Courses" },
   { href: "/repas/plats", label: "Plats" },
 ];
 
-/** Module frame (large title, Semaine · Courses · Plats, ⚙︎) + « Repas » (any day, any slot) on every page. */
+/** Module frame (large title, Semaine · Plats, ⚙︎) + « Repas » (any day, any slot) on every page. */
 export function RepasNav({ apps, dishes, sides }: { apps: readonly NavApp[]; dishes: readonly DishOption[]; sides: readonly SideOption[] }) {
   const [editorKey, setEditorKey] = useState<number | null>(null);
   return (

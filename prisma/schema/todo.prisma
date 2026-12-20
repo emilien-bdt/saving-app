@@ -1,52 +1,155 @@
 // Module To do. Due dates are calendar dates (@db.Date, UTC-midnight Date objects).
-// CHECK constraints (non-empty title/name, colour format) live in the migration SQL.
+// CHECK constraints (non-empty title/name, colour format, repeat rule) live in the migration SQL.
 
+/// HIGH = "Important" (star).
 enum TodoPriority {
   NORMAL
   HIGH
 }
 
-model TodoList {
-  id          String     @id @default(cuid())
-  /// Who created it (a personal list is only theirs).
-  userId      String
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Set = shared with this household (every member sees and edits its tasks).
-  householdId String?
-  household   Household? @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  /// Unique per owner / household (case-insensitive): checked in code.
+enum TodoRepeatUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+/// How a list's tasks are ordered. MANUAL = the order chosen by dragging.
+enum TodoSortMode {
+  MANUAL
+  IMPORTANCE
+  DUE_DATE
+  ALPHABETICAL
+  CREATED
+}
+
+/// Folder of lists, personal (each member files the lists they see as they like).
+model TodoListGroup {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
-  color     String     @default("#64748b")
   sortOrder Int        @default(0)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-  tasks     TodoTask[]
+  lists     TodoList[]
+
+  @@index([userId])
+  @@map("todo_list_group")
+}
+
+model TodoList {
+  id           String         @id @default(cuid())
+  /// Who created it (a personal list is only theirs).
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Set = shared with this household (every member sees and edits its tasks).
+  householdId  String?
+  household    Household?     @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  /// Unique per owner / household (case-insensitive): checked in code.
+  name         String
+  color        String         @default("#64748b")
+  /// Optional emoji shown instead of the list icon.
+  emoji        String?
+  /// Folder of the list's creator; deleting the folder keeps its lists.
+  groupId      String?
+  group        TodoListGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  sortMode     TodoSortMode   @default(MANUAL)
+  /// Reverse the chosen order (Z→A, latest due first…).
+  sortReversed Boolean        @default(false)
+  sortOrder    Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  tasks        TodoTask[]
 
   @@index([userId])
   @@index([householdId])
+  @@index([groupId])
   @@map("todo_list")
 }
 
 model TodoTask {
-  id          String       @id @default(cuid())
+  id             String          @id @default(cuid())
   /// Who created it; tasks of a shared list are seen by the whole household.
-  userId      String
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title       String
-  note        String?
+  userId         String
+  user           User            @relation("TodoTaskCreator", fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  note           String?
   /// Optional due date; null = "Sans date".
-  dueDate     DateTime?    @db.Date
-  priority    TodoPriority @default(NORMAL)
-  /// Deleting a list keeps its tasks (they go back to "Sans liste").
-  listId      String?
-  list        TodoList?    @relation(fields: [listId], references: [id], onDelete: SetNull)
+  dueDate        DateTime?       @db.Date
+  priority       TodoPriority    @default(NORMAL)
+  /// Deleting a list keeps its tasks (they go back to "Tâches").
+  listId         String?
+  list           TodoList?       @relation(fields: [listId], references: [id], onDelete: SetNull)
   /// null = to do; set = done (date and time it was ticked).
-  completedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  completedAt    DateTime?
+  /// Reminder (date and time); reminderSentAt = notification already sent.
+  reminderAt     DateTime?
+  reminderSentAt DateTime?
+  /// Repeat rule: null = does not repeat. Ticking a repeating task creates the next one.
+  repeatUnit     TodoRepeatUnit?
+  repeatInterval Int             @default(1)
+  /// WEEK only: days of the week (0 = Sunday … 6 = Saturday); empty = the due date's weekday.
+  repeatWeekdays Int[]           @default([])
+  /// Household member it is assigned to (shared lists).
+  assigneeId     String?
+  assignee       User?           @relation("TodoAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  /// Manual order (smaller first), within a list and within "Ma journée".
+  sortOrder      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  steps          TodoStep[]
+  myDay          TodoMyDay[]
 
   @@index([completedAt, dueDate])
   @@index([listId])
   @@index([userId])
+  @@index([assigneeId])
+  @@index([reminderAt])
   @@map("todo_task")
+}
+
+/// Checkable step of a task.
+model TodoStep {
+  id          String    @id @default(cuid())
+  taskId      String
+  task        TodoTask  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title       String
+  completedAt DateTime?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([taskId])
+  @@map("todo_step")
+}
+
+/// "Ma journée" is personal: a shared task can be in one member's day and not another's.
+/// Counts only on `day` (the list empties itself each morning); older rows feed the suggestions.
+model TodoMyDay {
+  taskId    String
+  task      TodoTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  /// Order inside "Ma journée" (smaller first).
+  sortOrder Int      @default(0)
+
+  @@id([taskId, userId])
+  @@index([userId, day])
+  @@map("todo_my_day")
+}
+
+/// Device that receives the reminders (Web Push subscription of the installed app / browser).
+model TodoPushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Push service URL (unique per device and browser).
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("todo_push_subscription")
 }

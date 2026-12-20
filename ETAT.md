@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 25/11/2026, étape 22 bis reprise de l'historique à l'import).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 21/12/2026, **version 1.1** : To do façon Microsoft To Do + Post-it, Repas ardoise + courses sur la même page, page Nouveautés).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -11,8 +11,9 @@
 | Environnement | **En ligne** : https://save.emilienbourdet.fr (VPS OVH, compose principal de `/Serveur OVH - minecraft`, dossier `save` = clone git) ; mise à jour = `git pull` + `docker compose up -d --build save-migrate save-app` (voir `deploy/README.md`). Local (`npm run dev`) = tests uniquement. |
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
-| Chantier en cours | **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Tests | 290 tests de logique (Vitest), lint et typecheck au vert |
+| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
+| Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
+| Tests | 313 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -30,12 +31,13 @@
 
 ### Accueil — `/`
 - Grand titre « Accueil » + date, pastille profil (déconnexion).
+- Carte **Nouveau dans Save x.y** en tête tant que la personne ne l'a ni ouverte ni fermée (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
 - Cartes dans l'ordre : **Repas** (ce midi, ce soir, demain soir, proposé / validé), **To do** (en retard + du jour, cochables), **Finances** (total, tendance du mois, dépenses / prévu) et **Courses** (articles restants, progression) côte à côte.
 
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
-- To do : **Tâches · Listes**, bouton **+ Tâche** sur toutes les pages.
-- Repas : **Semaine · Courses · Plats** + ⚙︎ Paramètres, bouton **+ Repas**.
+- To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
+- Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
 
 ### Piloter — `/finances` (lecture seule)
 - Navigation par mois (`?mois=AAAA-MM`).
@@ -82,27 +84,31 @@
 - Lien vers l'import d'un relevé bancaire.
 - Catégories (**lecture seule** pour l'instant), déconnexion.
 
-### To do — `/todo`
-- Tâches à faire groupées : En retard, Aujourd'hui, Demain, Cette semaine, Plus tard, Sans date ; prioritaires en tête.
-- Filtre par liste (Toutes, chaque liste, Sans liste).
-- Cocher d'un geste ; toucher une tâche pour la modifier ou la supprimer.
-- **Terminées** repliables (30 plus récentes), « Effacer les terminées ».
-- Saisie « + » : titre, Aujourd'hui / Demain / Sans date / date, Prioritaire, liste, note ; « Ajouter et continuer ».
-- **Listes** (`/todo/listes`) : ajouter, renommer, couleur, ordre ↑↓, supprimer (les tâches restent, sans liste).
-- ⚠️ Rendu pas encore validé à l'écran.
+### To do — `/todo` (façon Microsoft To Do, étapes 23a-23d)
+- **Style Post-it** (étape 24, choisi le 21/12/2026) : fond de liège, une tâche = un papier collé à la couleur de sa liste (jaune sans liste), titres à la main (Kalam), clair et sombre ; `components/postit.css`, aucune donnée touchée.
+- **iPhone** : `/todo` = les listes (recherche, listes intelligentes, dossiers, mes listes, « Nouvelle liste ») ; une liste s'ouvre en plein écran avec « ‹ Listes » ; bouton **Ajouter une tâche** en bas (fenêtre qui monte, plusieurs tâches à la suite) ; toucher une tâche ouvre son détail en fenêtre ; **balayer** à droite = Ma journée, à gauche = Supprimer.
+- **Ordinateur** : 3 colonnes (listes à gauche, tâches, détail à droite) ; barre « Ajouter une tâche » en haut de la liste.
+- **Listes intelligentes** : Ma journée (date du jour, suggestions 💡), Important, Planifié (En retard / Aujourd'hui / Demain / Cette semaine / Plus tard), Attribuées à moi (si foyer à plusieurs), Toutes, Terminées, Tâches (sans liste). Adresses : `/todo/ma-journee`, `/important`, `/planifie`, `/attribuees`, `/toutes`, `/terminees`, `/taches`, `/todo/liste/<id>`, `/todo/recherche?q=`, détail `?tache=<id>`.
+- **Ajout rapide** : titre + Échéance, Rappel, Répéter, ⭐ ; la liste ouverte donne le reste (Ma journée, Important, Planifié = aujourd'hui…).
+- **Détail** (chaque changement enregistré aussitôt) : titre, ⭐, étapes (cocher, renommer, promouvoir en tâche, supprimer), Ma journée, rappel (plus tard, demain 9 h, semaine prochaine, au choix), échéance, répéter (jour, jours ouvrés, semaine, mois, an, personnalisé : tous les N + jours de la semaine), liste, attribuée à (listes partagées), note, créée / terminée le, supprimer.
+- **Listes** : emoji, couleur, partage foyer, dossier ; **dossiers** repliables (personnels) ; tri par liste (personnalisé, importance, échéance, alphabétique, création, inverser) ; **glisser-déposer** par la poignée ⋮⋮ en ordre personnalisé ; Terminées repliables + « Effacer les terminées ».
+- **Rappels** : notification à l'heure sur les appareils activés (« Notifications des rappels » sous les listes ; iPhone : depuis l'icône de l'écran d'accueil), au créateur et au membre attribué ; un rappel en retard de plus de 6 h n'est plus envoyé.
+- Accueil : widget = Ma journée + en retard / du jour.
+- ⚠️ À valider sur l'iPhone (gestes balayer et glisser testés seulement au simulateur) ; ordre des listes : pas encore de glisser-déposer (ordre de création, rangement par dossier).
 
 ### Repas — `/repas`
+- **Ambiance « ardoise de bistrot »** (20/12/2026, à valider sur l'iPhone) : cadres tracés à la main colorés par plat, titres manuscrits (Caveat) ; sombre = tableau noir et craie, clair = papier crème et encre ardoise (suit l'appareil) ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
 - Semaine (`?semaine=AAAA-Wss`) : sur iPhone, bande des 7 jours (point orange = repas proposés) + le jour choisi (aujourd'hui par défaut), cartes Midi / Soir avec « Autre plat » / « Valider », « Valider la journée » ; sur ordinateur, les 7 jours côte à côte.
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
 - **Photo du plat** : ajoutée depuis Plats ou depuis un repas (appareil photo ou photothèque), affichée sur la carte du repas, dans Plats et sur l'Accueil.
-- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger) ; sur iPhone, seulement entre midi et soir du jour affiché.
+- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger, le repas survolé et la destination s'affichent sous le doigt). Sur iPhone (« ⋮⋮ Déplacer ») : lâcher sur un jour de la bande = même créneau ce jour-là ; rester ½ s sur un jour l'ouvre pour lâcher sur Midi ou Soir ; la bande reste en haut pendant le geste ; l'écran passe ensuite au jour de destination.
 - « + Repas » partout (date + créneau au choix).
 - Widget Accueil : midi, soir, demain soir, repas prévus / validés de la semaine.
 - Style iOS commun (classes du module dans `components/look.ts`) ; pastille de couleur par plat.
 - **Plats** (`/repas/plats`) : recherche, filtres (à compléter, doublons probables, archivés), fusion en un geste, éditeur (nom, ingrédients pour un repas à 2 avec quantité / unité / rayon du drive, archiver, fusionner, supprimer si jamais mangé). Ingrédients pré-remplis d'après les courses des Excel (« suggéré » à valider).
 - Repas = plat (facultatif) + **accompagnements** (chips, salade, concombre, feta…, liste dans Repas › Paramètres) ; la génération propose les accompagnements habituels du plat ; « Ce n'est pas un plat » dans Plats.
-- **Courses** (`/repas/courses?semaine=`) : liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
+- **Courses** (sous la semaine, sur la même page `/repas?semaine=` ; `/repas/courses` redirige vers `/repas#courses`) : section « Courses » sous la grille (ordinateur), repliable sous le jour choisi (iPhone, ouverte par la carte Courses de l'Accueil) ; recalculée dès qu'un repas change ; liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
 - Import des menus Excel : `npm run import:repas -- --replace ~/Documents/Ressources/Autres/Repas/*.xlsx` (48 fichiers → 47 semaines, 524 repas, 190 plats, 126 plats avec ingrédients suggérés) ; formats `repas-JJ-MM-AA` et `planning-menu-JJ-MM`.
 - ⚠️ Rendu pas encore validé à l'écran.
 
@@ -118,6 +124,11 @@ B. ~~**Socle design iOS (étape 18)**~~ fait le 24/11/2026, appliqué à tout le
 C. ~~**Comptes, foyers, admin**~~ (étape 20, à valider à l'écran après migration) : `User`, `Household`, invitations (admin → compte, membre → foyer), connexion email + mot de passe, page Admin (membres, modules par personne), Paramètres › Foyer (inviter, rejoindre, quitter) ; migration de mes données vers mon compte ; Repas / Courses / listes To do partagées rattachés au foyer, Finances et autres listes à la personne.
 D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), gestes balayer pour cocher / supprimer.
 
+### Chantier To do façon Microsoft To Do (validé le 20/12/2026)
+- ~~23a. Migration additive + logique~~ : Ma journée, Important, Planifié, Attribuées à moi, Tâches, Toutes, Terminées (`domain/views.ts`), suggestions de Ma journée, tri (5 critères + inverser), répétitions (`domain/repeat.ts`).
+- ~~23b-d. Écrans~~ : navigation (iPhone : écran des listes ; ordinateur : 3 colonnes), détail d'une tâche, dossiers, glisser-déposer, balayer, recherche, attribution.
+- ~~23e. Rappels en notifications~~ : Web Push sans dépendance (`shared/push/web-push.ts`, RFC 8291 + VAPID), envoi chaque minute (`src/instrumentation.ts` → `todo/reminders.ts`), appareils dans `todo_push_subscription`, « Activer sur cet appareil » sous les listes. **À faire au déploiement** : `npm run push:keys` puis clés `VAPID_…` dans `save/.env`.
+
 ### Ensuite
 0. **Valider à l'écran** l'Accueil et To do (Repas validé le 24/11/2026).
 0 bis. **Repas** : remplir les quantités pour 2 dans Plats (les suggestions Excel n'en ont souvent pas) et les conditionnements des ingrédients ; garder les fusions de plats lors d'un réimport.
@@ -125,7 +136,7 @@ D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), geste
 2. **Catégories modifiables** : nom, couleur, icône, sous-catégories.
 3. **Récurrences** : Paramètres › Récurrences, génération des opérations prévues en début de mois (le modèle `RecurringRule` existe déjà en base).
 4. **Vue annuelle** (remplace l'onglet `stats` de l'Excel).
-6. Plus tard : actions depuis Piloter (pointer, ajouter dans un bloc), To do : tâches récurrentes / sous-tâches, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
+6. Plus tard : actions depuis Piloter (pointer, ajouter dans un bloc), To do : pièces jointes, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
 
 ## Limites connues
 
@@ -179,3 +190,11 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
+| 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
+| 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
+| 23e | `3726ba1` | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
+| 24 | `07f774f` | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |
+| 25 | `da453fb` | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
+| 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
+| 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
+| 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |

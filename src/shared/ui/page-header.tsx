@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
 type Props = {
   title: string;
@@ -11,13 +11,16 @@ type Props = {
   /** Under the title (segmented control…). */
   children?: ReactNode;
   wide?: boolean;
+  /** Colour of the large title (e.g. a To do list's accent). */
+  titleClassName?: string;
+  titleStyle?: CSSProperties;
 };
 
 /**
  * iOS large title: scrolls away with the page and leaves a compact translucent bar
  * with the title (and the actions) at the top of the screen.
  */
-export function PageHeader({ title, eyebrow, actions, children, wide = false }: Props) {
+export function PageHeader({ title, eyebrow, actions, children, wide = false, titleClassName = "", titleStyle }: Props) {
   const sentinel = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
 
@@ -50,7 +53,9 @@ export function PageHeader({ title, eyebrow, actions, children, wide = false }: 
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             {eyebrow ? <p className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">{eyebrow}</p> : null}
-            <h1 className="truncate text-[34px] leading-[41px] font-bold tracking-tight">{title}</h1>
+            <h1 className={`truncate text-[34px] leading-[41px] font-bold tracking-tight ${titleClassName}`} style={titleStyle}>
+              {title}
+            </h1>
             <div ref={sentinel} className="h-px" aria-hidden />
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2 pb-1.5">{actions}</div> : null}

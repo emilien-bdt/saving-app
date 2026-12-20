@@ -45,7 +45,11 @@ model User {
   recurringRules      RecurringRule[]
   importBatches       ImportBatch[]
   todoLists           TodoList[]
-  todoTasks           TodoTask[]
+  todoTasks           TodoTask[]      @relation("TodoTaskCreator")
+  todoAssignedTasks   TodoTask[]      @relation("TodoAssignee")
+  todoListGroups      TodoListGroup[]
+  todoMyDay           TodoMyDay[]
+  todoPushSubscriptions TodoPushSubscription[]
 
   @@index([householdId])
   @@map("account_user")
@@ -59,13 +63,13 @@ model Household {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  members        User[]              @relation("HouseholdMembers")
-  invitations    Invitation[]
-  todoLists      TodoList[]
-  repasDishes    RepasDish[]
-  repasMeals     RepasMeal[]
+  members          User[]              @relation("HouseholdMembers")
+  invitations      Invitation[]
+  todoLists        TodoList[]
+  repasDishes      RepasDish[]
+  repasMeals       RepasMeal[]
   repasIngredients RepasIngredient[]
-  repasShopping  RepasShoppingItem[]
+  repasShopping    RepasShoppingItem[]
 
   @@map("account_household")
 }

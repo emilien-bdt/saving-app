@@ -15,7 +15,16 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useOptimistic, useState, useTransition } from "react";
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useEffectEvent,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { clearMeal, generateWeek, moveMeal, setMealValidated, setWeekValidated } from "../actions/meals";
 import type { MealSlot } from "../domain/week";
 import type { DishOption, MealView, SideOption } from "../view-models";
@@ -83,7 +92,11 @@ function applyChange(days: readonly DayView[], change: Change): DayView[] {
   }));
 }
 
-type Drag = { from: Key; title: string; x: number; y: number; over: Key | null };
+/** over = slot under the finger (a day of the phone strip means the same slot that day); overDay = day of the strip. */
+type Drag = { from: Key; title: string; x: number; y: number; over: Key | null; overDay: number | null };
+
+/** Phone: time spent over a day of the strip before it opens (to drop on its lunch or dinner). */
+const OPEN_DAY_DELAY_MS = 450;
 
 /** The week grid: generate, validate (lock), drag and drop, delete, edit a cell. */
 export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBeforeDinner, dishes, sides }: Props) {
@@ -93,6 +106,10 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ key: Key; meal: MealView | null } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  // Phone: one day at a time (today by default), chosen in the week strip.
+  const [selected, setSelected] = useState(() => Math.max(0, days.findIndex((day) => day.isToday)));
+  // Last moved slot, highlighted for a moment.
+  const [moved, setMoved] = useState<Key | null>(null);
 
   const meals = optimisticDays.flatMap((day) => [day.lunch, day.dinner]).filter((meal) => meal !== null);
   const validatedCount = meals.filter((meal) => meal.status === "VALIDATED").length;
@@ -117,46 +134,84 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
     return before && before.kind !== "OUT" ? before.dishName : null;
   };
 
-  // Drag with a handle (touch-action: none) so the page still scrolls on iPhone.
+  // Drag with a handle (touch-action: none) so the page still scrolls on iPhone. Moves are followed on
+  // window: on a phone the strip can open another day under the finger while dragging.
   const startDrag = (event: ReactPointerEvent<HTMLButtonElement>, key: Key, meal: MealView) => {
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ from: key, title: mealTitle(meal), x: event.clientX, y: event.clientY, over: null });
+    setDrag({ from: key, title: mealTitle(meal), x: event.clientX, y: event.clientY, over: null, overDay: null });
   };
-  const moveDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const openDayTimer = useRef<number | null>(null);
+  const clearOpenDayTimer = () => {
+    if (openDayTimer.current !== null) window.clearTimeout(openDayTimer.current);
+    openDayTimer.current = null;
+  };
+  const onDragMove = useEffectEvent((event: PointerEvent) => {
     if (!drag) return;
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-slot-key]");
-    setDrag({ ...drag, x: event.clientX, y: event.clientY, over: (target?.dataset.slotKey as Key | undefined) ?? null });
-  };
-  const endDrag = () => {
-    if (drag?.over && drag.over !== drag.from) {
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const slotKey = element?.closest<HTMLElement>("[data-slot-key]")?.dataset.slotKey as Key | undefined;
+    const dayIndex = element?.closest<HTMLElement>("[data-day-index]")?.dataset.dayIndex;
+    const overDay = dayIndex === undefined ? null : Number(dayIndex);
+    const stripDay = overDay === null ? undefined : optimisticDays[overDay];
+    const over = slotKey ?? (stripDay ? keyOf(stripDay.dateIso, refOf(drag.from).slot) : null);
+    if (overDay !== drag.overDay) {
+      clearOpenDayTimer();
+      if (overDay !== null && overDay !== selected) openDayTimer.current = window.setTimeout(() => setSelected(overDay), OPEN_DAY_DELAY_MS);
+    }
+    setDrag({ ...drag, x: event.clientX, y: event.clientY, over, overDay });
+  });
+  const onDragEnd = useEffectEvent((dropped: boolean) => {
+    clearOpenDayTimer();
+    if (dropped && drag?.over && drag.over !== drag.from) {
       const { from, over } = drag;
       run(null, { type: "move", from, to: over }, () => moveMeal(refOf(from), refOf(over)));
+      // Phone: show the day the meal went to, and flash it.
+      const target = optimisticDays.findIndex((day) => day.dateIso === refOf(over).date);
+      if (target >= 0) setSelected(target);
+      setMoved(over);
     }
     setDrag(null);
-  };
+  });
+  const dragging = drag !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    const move = (event: PointerEvent) => onDragMove(event);
+    const up = () => onDragEnd(true);
+    const cancel = () => onDragEnd(false);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [dragging]);
 
-  // Phone: one day at a time (today by default), chosen in the week strip.
-  const [selected, setSelected] = useState(() => Math.max(0, days.findIndex((day) => day.isToday)));
-  const selectedDay = optimisticDays[selected] ?? optimisticDays[0];
+  useEffect(() => {
+    if (!moved) return;
+    const timer = window.setTimeout(() => setMoved(null), 1200);
+    return () => window.clearTimeout(timer);
+  }, [moved]);
 
   const validate = (key: Key, validated: boolean) =>
     run(key, { type: "validate", key, validated }, () => setMealValidated(refOf(key), validated));
   const clear = (key: Key) => run(key, { type: "clear", key }, () => clearMeal(refOf(key)));
 
-  /** Drag handle: move or swap a meal (any day on a computer; lunch ↔ dinner on a phone). */
-  const grip = (key: Key, meal: MealView) => (
+  /** Drag handle: move or swap a meal (any day; on a phone, through the week strip). */
+  const grip = (key: Key, meal: MealView, label?: string) => (
     <button
       type="button"
       aria-label={`Déplacer « ${mealTitle(meal)} »`}
       title="Glisser pour déplacer"
       onPointerDown={(event) => startDrag(event, key, meal)}
-      onPointerMove={moveDrag}
-      onPointerUp={endDrag}
-      onPointerCancel={() => setDrag(null)}
-      className={`${look.iconBtn} cursor-grab touch-none bg-transparent! text-muted-foreground! active:cursor-grabbing`}
+      className={
+        label
+          ? "inline-flex h-9 cursor-grab touch-none items-center gap-1 rounded-full px-2 text-[15px] text-muted-foreground select-none active:cursor-grabbing active:opacity-60"
+          : `${look.iconBtn} cursor-grab touch-none bg-transparent! text-muted-foreground! active:cursor-grabbing`
+      }
     >
       <GripVertical className="size-4" aria-hidden />
+      {label}
     </button>
   );
 
@@ -179,7 +234,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
           Dehors
         </span>
       ) : null}
-      <span className={`block pr-5 ${large ? "text-xl leading-tight font-semibold" : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
+      <span className={`block pr-5 ${large ? look.mealTitleLarge : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
       {sidesLine(meal) ? <span className="mt-1 block text-[15px] text-muted-foreground">{sidesLine(meal)}</span> : null}
       {meal.note ? <span className="mt-0.5 block truncate text-[15px] text-muted-foreground">{meal.note}</span> : null}
     </>
@@ -210,7 +265,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
     }
 
     const validated = meal.status === "VALIDATED";
-    const classes = [look.meal, meal.kind === "OUT" ? look.out : validated ? "" : look.proposed, isOver ? look.over : "", drag?.from === key ? look.dragging : ""].join(" ");
+    const classes = [look.meal, meal.kind === "OUT" ? look.out : validated ? "" : look.proposed, isOver || moved === key ? look.over : "", drag?.from === key ? look.dragging : ""].join(" ");
 
     return (
       <div data-slot-key={key} className="flex h-full min-h-36 flex-col gap-1">
@@ -288,7 +343,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
             return (
               <div
                 style={hueStyle(meal)}
-                className={`relative overflow-hidden rounded-2xl bg-card p-4 ${meal.kind === "OUT" ? "text-muted-foreground" : ""} ${isOver ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
+                className={`${look.mealCard} ${meal.kind === "OUT" ? look.out : validated ? "" : look.proposed} ${isOver || moved === key ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
               >
                 {meal.photoUrl ? (
                   <button type="button" onClick={() => setEditing({ key, meal })} className="-mx-4 -mt-4 mb-3 block w-[calc(100%+2rem)]" aria-label={`Modifier « ${mealTitle(meal)} »`}>
@@ -330,7 +385,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
                   </div>
                 ) : null}
                 <div className="mt-2 flex items-center justify-between">
-                  {grip(key, meal)}
+                  {grip(key, meal, "Déplacer")}
                   <button
                     type="button"
                     aria-label={`${label} : supprimer « ${mealTitle(meal)} »`}
@@ -349,9 +404,17 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
     );
   };
 
+  /** Where the dragged meal would go, shown under it. */
+  const dropLabel = (current: Drag) => {
+    if (!current.over || current.over === current.from) return "Glisse vers un jour";
+    const { date, slot } = refOf(current.over);
+    const day = optimisticDays.find((item) => item.dateIso === date);
+    const taken = day ? (slot === "LUNCH" ? day.lunch : day.dinner) : null;
+    return `→ ${day?.label ?? ""} · ${SLOT_LABELS[slot].toLowerCase()}${taken ? " (échange)" : ""}`;
+  };
+
   const dayHasProposed = (day: DayView) => [day.lunch, day.dinner].some((meal) => meal && meal.status !== "VALIDATED");
   const dayHasMeal = (day: DayView) => Boolean(day.lunch || day.dinner);
-  const selectedProposed = selectedDay ? [selectedDay.lunch, selectedDay.dinner].filter((meal) => meal && meal.status !== "VALIDATED").length : 0;
   const validateDay = (day: DayView) => {
     for (const [slot, meal] of [["LUNCH", day.lunch], ["DINNER", day.dinner]] as const) {
       if (meal && meal.status !== "VALIDATED") validate(keyOf(day.dateIso, slot), true);
@@ -396,9 +459,14 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
 
       {/* Phone: week strip + the selected day. */}
       <div className="space-y-4 sm:hidden">
-        <div className="grid grid-cols-7 gap-0.5" role="tablist" aria-label="Jours de la semaine">
+        <div
+          className={`grid grid-cols-7 gap-0.5 ${dragging ? "sticky top-11 z-10 -mx-4 bg-background/95 px-4 backdrop-blur-xl" : ""}`}
+          role="tablist"
+          aria-label="Jours de la semaine"
+        >
           {optimisticDays.map((day, index) => {
             const on = index === selected;
+            const dropOn = dragging && drag.overDay === index;
             return (
               <button
                 key={day.dateIso}
@@ -407,7 +475,8 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
                 aria-selected={on}
                 aria-label={`${day.label}${dayHasProposed(day) ? ", repas proposés" : ""}`}
                 onClick={() => setSelected(index)}
-                className="flex h-16 flex-col items-center gap-1 rounded-xl active:opacity-60"
+                data-day-index={index}
+                className={`flex h-16 flex-col items-center gap-1 rounded-xl transition-[transform,background-color] duration-150 active:opacity-60 ${dragging ? "bg-card" : ""} ${dropOn ? "scale-110 bg-primary/15! ring-2 ring-primary" : ""}`}
               >
                 <span className={`text-xs font-semibold ${day.isToday ? "text-primary" : "text-muted-foreground"}`}>{day.label.charAt(0)}</span>
                 <span
@@ -424,23 +493,27 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
           })}
         </div>
 
-        {selectedDay ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <h3 className="text-xl font-bold tracking-tight">
-                {longDayLabel(selectedDay.dateIso)}
-                {selectedDay.isToday ? <span className="ml-1.5 text-[15px] font-medium text-primary">aujourd&apos;hui</span> : null}
-              </h3>
-              {selectedProposed > 0 ? (
-                <button type="button" onClick={() => validateDay(selectedDay)} className="h-11 shrink-0 text-[15px] font-medium text-primary active:opacity-60">
-                  {selectedProposed > 1 ? `Tout valider (${selectedProposed})` : "Valider la journée"}
-                </button>
-              ) : null}
+        {/* Every day stays mounted (others hidden): the dragged card must not unmount when the strip opens another day. */}
+        {optimisticDays.map((day, index) => {
+          const proposed = [day.lunch, day.dinner].filter((meal) => meal && meal.status !== "VALIDATED").length;
+          return (
+            <div key={day.dateIso} className={`space-y-4 ${index === selected ? "" : "hidden"}`}>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <h3 className="text-xl font-bold tracking-tight">
+                  {longDayLabel(day.dateIso)}
+                  {day.isToday ? <span className="ml-1.5 text-[15px] font-medium text-primary">aujourd&apos;hui</span> : null}
+                </h3>
+                {proposed > 0 ? (
+                  <button type="button" onClick={() => validateDay(day)} className="h-11 shrink-0 text-[15px] font-medium text-primary active:opacity-60">
+                    {proposed > 1 ? `Tout valider (${proposed})` : "Valider la journée"}
+                  </button>
+                ) : null}
+              </div>
+              {slotCard(day, "LUNCH")}
+              {slotCard(day, "DINNER")}
             </div>
-            {slotCard(selectedDay, "LUNCH")}
-            {slotCard(selectedDay, "DINNER")}
-          </div>
-        ) : null}
+          );
+        })}
       </div>
 
       {/* Computer: the whole week. */}
@@ -460,8 +533,9 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
       </ol>
 
       {drag ? (
-        <div className={`${look.ghost} pointer-events-none fixed z-50 max-w-56 -translate-x-1/2 -translate-y-1/2`} style={{ left: drag.x, top: drag.y }}>
-          {drag.title}
+        <div className={`${look.ghost} pointer-events-none fixed z-50 max-w-56 -translate-x-1/2 -translate-y-[calc(100%+1.25rem)]`} style={{ left: drag.x, top: drag.y }}>
+          <span className="block truncate">{drag.title}</span>
+          <span className="block truncate text-[13px] font-medium text-muted-foreground">{dropLabel(drag)}</span>
         </div>
       ) : null}
 

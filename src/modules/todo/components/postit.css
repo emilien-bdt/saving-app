@@ -1,0 +1,94 @@
+/*
+ * Style « Post-it » du module To do (choisi le 21/12/2026) : fond de liège, chaque tâche est un
+ * petit papier collé à la couleur de sa liste, titres écrits à la main. Clair et sombre.
+ * Actif sur toute la page (fenêtres comprises) tant que le marqueur [data-postit] de TodoShell est là.
+ * Feuille non placée dans un @layer : elle passe devant les utilitaires Tailwind.
+ */
+@font-face { font-family: "Kalam"; src: url("/fonts/kalam-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url("/fonts/kalam-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root:has([data-postit]) {
+  --background: #e7dccb; --foreground: #2f2a24; --card: #fffdf8; --card-foreground: #2f2a24;
+  --popover: #fffdf8; --popover-foreground: #2f2a24; --primary: #b23a0a; --primary-foreground: #ffffff;
+  --secondary: #ece2d0; --secondary-foreground: #2f2a24; --muted: #ece2d0; --muted-foreground: #675d51;
+  --accent: #ece2d0; --accent-foreground: #2f2a24; --destructive: #b3161f; --positive: #1f7a3d; --warning: #a04a00;
+  --border: rgb(70 50 20 / 0.16); --input: #c9bba3; --ring: #b23a0a; --bar: rgb(245 238 226 / 0.9); --radius: 0.25rem;
+  --hand: "Kalam", "Bradley Hand", "Segoe Print", cursive;
+  /* Papier d'une note : couleur de la liste (--note) délavée dans une base crème. */
+  --paper-base: #fffbe6; --paper-mix: 34%; --paper-shadow: 0 1px 1px rgb(0 0 0 / 0.12), 2px 6px 10px rgb(60 40 10 / 0.2);
+  --cork-a: rgb(120 90 50 / 0.13); --cork-b: rgb(255 255 255 / 0.35); --highlight: #fff1a6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has([data-postit]) {
+    --background: #241f19; --foreground: #f3ece0; --card: #342d25; --card-foreground: #f3ece0;
+    --popover: #342d25; --popover-foreground: #f3ece0; --primary: #ff9a5c; --primary-foreground: #2a1608;
+    --secondary: #40382e; --secondary-foreground: #f3ece0; --muted: #40382e; --muted-foreground: #b9ad9c;
+    --accent: #40382e; --accent-foreground: #f3ece0; --destructive: #ff8a80; --positive: #8fd6a0; --warning: #ffb86b;
+    --border: rgb(255 240 220 / 0.14); --input: #5a5044; --ring: #ff9a5c; --bar: rgb(30 26 21 / 0.9);
+    --paper-base: #d9d0ba; --paper-mix: 30%; --paper-shadow: 0 1px 1px rgb(0 0 0 / 0.4), 2px 6px 12px rgb(0 0 0 / 0.45);
+    --cork-a: rgb(255 230 190 / 0.06); --cork-b: rgb(0 0 0 / 0.25); --highlight: #f3dc7a;
+  }
+}
+:root:has([data-postit]) body {
+  background-image: radial-gradient(var(--cork-a) 1px, transparent 1.4px), radial-gradient(var(--cork-b) 1px, transparent 1.4px);
+  background-size: 13px 13px, 17px 17px;
+  background-position: 0 0, 6px 9px;
+  background-attachment: fixed;
+}
+
+/* Écriture à la main : titres, noms de listes, titres de tâches. */
+:root:has([data-postit]) :is(h1, h2, h3),
+:root:has([data-postit]) aside[aria-label="Listes"] nav :is(a, button) span.truncate,
+.postit-title, .postit-head textarea, .postit-memo textarea { font-family: var(--hand); }
+:root:has([data-postit]) h1 { font-weight: 700; letter-spacing: 0; padding-top: 0.12em; }
+:root:has([data-postit]) h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--foreground); }
+.postit-title { line-height: 1.4; padding-top: 0.1em; }
+
+/* Encre sombre sur le papier, en clair comme en sombre. */
+.postit-row, .postit-head, .postit-memo {
+  --foreground: #2f2a24; --muted-foreground: rgb(47 42 36 / 0.74); --primary: #9a3412; --primary-foreground: #ffffff;
+  --destructive: #b3161f; --positive: #1b6b35; --warning: #8f4200; --border: rgb(47 42 36 / 0.16); --muted: rgb(47 42 36 / 0.1);
+  color: var(--foreground);
+}
+@media (min-width: 768px) {
+  :root:has([data-postit]) aside[aria-label="Listes"] a[aria-current="page"] { --muted-foreground: rgb(47 42 36 / 0.74); --primary: #9a3412; --destructive: #b3161f; --positive: #1b6b35; --warning: #8f4200; color: #2f2a24; }
+}
+
+/* Papiers blancs (cartes, groupes de listes, barre d'ajout) : une ombre de papier posé. */
+:root:has([data-postit]) .rounded-2xl.bg-card { box-shadow: 1px 4px 8px rgb(60 40 10 / 0.15); }
+
+/* Pile de notes : une tâche = un papier, tenu par un bout de ruban. */
+.postit-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; overflow: visible; border-radius: 0; background: transparent; box-shadow: none !important; padding-top: 0.4rem; }
+.postit-stack > li { position: relative; border: 0 !important; }
+.postit-stack .bg-card { background: transparent; }
+.postit-row { background: color-mix(in oklab, var(--note, #f2c200) var(--paper-mix), var(--paper-base)); border-radius: 2px; min-height: 3.5rem; }
+.postit-stack > li > div, .postit-stack > li.postit-row { box-shadow: var(--paper-shadow); border-radius: 2px; }
+.postit-stack > li:nth-child(odd) > div, .postit-stack > li.postit-row:nth-child(odd) { rotate: -0.5deg; }
+.postit-stack > li:nth-child(even) > div, .postit-stack > li.postit-row:nth-child(even) { rotate: 0.45deg; }
+@media (min-width: 768px) {
+  .postit-stack > li:nth-child(odd) > div, .postit-stack > li.postit-row:nth-child(odd) { rotate: -0.22deg; }
+  .postit-stack > li:nth-child(even) > div, .postit-stack > li.postit-row:nth-child(even) { rotate: 0.2deg; }
+}
+.postit-stack > li::before {
+  content: ""; position: absolute; z-index: 1; left: 50%; top: -6px; width: 54px; height: 13px; margin-left: -27px;
+  background: rgb(255 255 255 / 0.55); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); pointer-events: none;
+}
+/* Tâche ouverte dans le détail : papier cerné à l'encre. */
+.postit-row[data-selected] { outline: 2.5px solid #2f2a24; outline-offset: -2.5px; }
+/* Tâches terminées : papier pâli, sans ruban. */
+.postit-row:has([role="checkbox"][aria-checked="true"]) { opacity: 0.62; }
+.postit-stack > li:has([role="checkbox"][aria-checked="true"])::before { content: none; }
+@media (prefers-reduced-motion: no-preference) { .postit-stack > li > div, .postit-stack > li.postit-row { transition: rotate 0.2s; } }
+
+/* Liste ouverte dans la colonne de gauche : passée au surligneur. */
+@media (min-width: 768px) {
+  :root:has([data-postit]) aside[aria-label="Listes"] a[aria-current="page"] { background: var(--highlight); }
+  :root:has([data-postit]) aside[aria-label="Listes"] .rounded-2xl.bg-card { box-shadow: none; }
+}
+
+/* Détail d'une tâche : le titre et ses étapes sur le papier de la liste, la note sur un papier jaune. */
+.postit-head { background: color-mix(in oklab, var(--note, #f2c200) var(--paper-mix), var(--paper-base)) !important; box-shadow: var(--paper-shadow) !important; rotate: -0.3deg; }
+.postit-head textarea { font-weight: 700; line-height: 1.3; }
+.postit-memo { background: color-mix(in oklab, #f2c200 var(--paper-mix), var(--paper-base)) !important; box-shadow: var(--paper-shadow) !important; rotate: 0.3deg; }
+.postit-memo textarea { line-height: 1.45; }
+.postit-memo textarea::placeholder { color: var(--muted-foreground); }

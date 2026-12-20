@@ -1,38 +1,42 @@
-// iOS look of the Repas module (étape 18): same tokens as the rest of the site.
+// « Ardoise de bistrot » look of the Repas module (20/12/2026): theme tokens (chalkboard palette
+// of kitchen.css) + chalk shapes ("kitchen-" classes, same file).
 // Modifier classes (btnPlain, danger, locked…) override the base one with "!".
 
 export const look = {
   page: "",
-  day: "rounded-2xl bg-card p-3 text-card-foreground",
+  day: "kitchen-slab min-w-0 rounded-2xl bg-card p-3 text-card-foreground",
   dayTight: "p-2.5!",
-  today: "ring-2 ring-primary",
-  dayTitle: "text-[17px] font-semibold",
-  meal: "relative rounded-xl bg-background p-3 text-foreground before:absolute before:top-3.5 before:right-3 before:size-2.5 before:rounded-full before:bg-[oklch(0.68_0.16_var(--hue))]",
+  today: "kitchen-today",
+  dayTitle: "",
+  meal: "kitchen-blob p-3",
+  /** Phone: the large card of a meal. */
+  mealCard: "kitchen-blob relative overflow-hidden p-4",
   mealTight: "p-2.5!",
-  mealTitle: "text-[17px] leading-snug font-semibold",
-  proposed: "outline-2 -outline-offset-2 outline-dashed outline-warning/50",
-  out: "bg-transparent! text-muted-foreground ring-1 ring-input ring-inset before:hidden",
-  empty: "rounded-xl border-2 border-dashed border-input text-muted-foreground",
-  over: "ring-2 ring-primary",
+  mealTitle: "kitchen-hand",
+  mealTitleLarge: "kitchen-hand kitchen-hand-lg",
+  proposed: "kitchen-proposed",
+  out: "kitchen-out",
+  empty: "kitchen-dent text-muted-foreground",
+  over: "kitchen-over",
   dragging: "opacity-40",
-  ghost: "rounded-xl bg-card px-3 py-2 text-[15px] font-semibold shadow-xl ring-1 ring-border",
+  ghost: "kitchen-hand rounded-lg border-2 border-primary bg-card px-3.5 py-2 shadow-xl",
   slotLabel: "inline-flex items-center gap-1 text-[13px] font-medium tracking-wide text-muted-foreground uppercase",
   iconBtn:
-    "relative inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary transition-opacity after:absolute after:-inset-1 active:opacity-60 disabled:opacity-40",
+    "kitchen-pebble relative inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-transparent text-foreground after:absolute after:-inset-1 disabled:opacity-40",
   iconBtnSm: "size-8!",
-  danger: "bg-destructive/12! text-destructive!",
-  locked: "bg-primary! text-primary-foreground!",
-  btn: "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-primary-foreground transition active:scale-[0.97] active:opacity-80 disabled:pointer-events-none disabled:opacity-40",
-  btnPlain: "bg-primary/12! text-primary!",
+  danger: "border-destructive/60! text-destructive!",
+  locked: "kitchen-pebble-on bg-primary! text-primary-foreground!",
+  btn: "kitchen-btn inline-flex h-10 items-center justify-center gap-2 bg-primary px-4 text-[15px] font-semibold text-primary-foreground disabled:pointer-events-none disabled:opacity-40",
+  btnPlain: "kitchen-btn-plain bg-transparent! text-foreground!",
   btnGreen: "bg-positive! text-card!",
-  btnRed: "bg-destructive/12! text-destructive!",
+  btnRed: "kitchen-btn-plain border-destructive/60! bg-transparent! text-destructive!",
   btnSm: "h-8! gap-1.5! px-3! text-[13px]!",
-  chip: "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3.5 text-[15px] transition-colors active:opacity-70 disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground",
+  chip: "kitchen-pebble inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 text-[15px] font-medium disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground",
   chipSm: "h-7! px-2.5! text-[13px]!",
   field:
-    "h-11 w-full rounded-xl bg-muted px-3.5 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 aria-invalid:ring-2 aria-invalid:ring-destructive",
+    "kitchen-field h-11 w-full rounded-xl px-3.5 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 aria-invalid:ring-2 aria-invalid:ring-destructive",
   sheet: "",
-  tint: "",
+  tint: "kitchen-tint",
   tintTitle:
-    "inline-flex items-center gap-1.5 px-1 text-[13px] font-semibold tracking-wide uppercase text-[oklch(0.5_0.15_var(--hue))] dark:text-[oklch(0.8_0.12_var(--hue))]",
+    "kitchen-tint-title inline-flex items-center gap-1.5 px-1",
 } as const;
