@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 25/11/2026, étape 22 bis reprise de l'historique à l'import).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étape 23a To do façon Microsoft To Do : migration et logique).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -11,7 +11,7 @@
 | Environnement | **En ligne** : https://save.emilienbourdet.fr (VPS OVH, compose principal de `/Serveur OVH - minecraft`, dossier `save` = clone git) ; mise à jour = `git pull` + `docker compose up -d --build save-migrate save-app` (voir `deploy/README.md`). Local (`npm run dev`) = tests uniquement. |
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
-| Chantier en cours | **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
+| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a migration additive + logique faite (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée) ; écrans à venir. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
 | Tests | 290 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
@@ -118,6 +118,13 @@ B. ~~**Socle design iOS (étape 18)**~~ fait le 24/11/2026, appliqué à tout le
 C. ~~**Comptes, foyers, admin**~~ (étape 20, à valider à l'écran après migration) : `User`, `Household`, invitations (admin → compte, membre → foyer), connexion email + mot de passe, page Admin (membres, modules par personne), Paramètres › Foyer (inviter, rejoindre, quitter) ; migration de mes données vers mon compte ; Repas / Courses / listes To do partagées rattachés au foyer, Finances et autres listes à la personne.
 D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), gestes balayer pour cocher / supprimer.
 
+### Chantier To do façon Microsoft To Do (validé le 20/12/2026)
+- ~~23a. Migration additive + logique~~ : Ma journée, Important, Planifié, Attribuées à moi, Tâches, Toutes, Terminées (`domain/views.ts`), suggestions de Ma journée, tri (5 critères + inverser), répétitions (`domain/repeat.ts`).
+- 23b. Navigation et écrans des listes (iPhone : liste des listes puis une liste ; ordinateur : 3 colonnes).
+- 23c. Détail d'une tâche : étapes, Ma journée, échéance, rappel, répétition, note, liste.
+- 23d. Dossiers de listes, glisser-déposer, recherche, attribution à un membre du foyer.
+- 23e. Rappels en notifications (Web Push, PWA iOS 16.4+).
+
 ### Ensuite
 0. **Valider à l'écran** l'Accueil et To do (Repas validé le 24/11/2026).
 0 bis. **Repas** : remplir les quantités pour 2 dans Plats (les suggestions Excel n'en ont souvent pas) et les conditionnements des ingrédients ; garder les fusions de plats lors d'un réimport.
@@ -125,7 +132,7 @@ D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), geste
 2. **Catégories modifiables** : nom, couleur, icône, sous-catégories.
 3. **Récurrences** : Paramètres › Récurrences, génération des opérations prévues en début de mois (le modèle `RecurringRule` existe déjà en base).
 4. **Vue annuelle** (remplace l'onglet `stats` de l'Excel).
-6. Plus tard : actions depuis Piloter (pointer, ajouter dans un bloc), To do : tâches récurrentes / sous-tâches, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
+6. Plus tard : actions depuis Piloter (pointer, ajouter dans un bloc), To do : pièces jointes, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
 
 ## Limites connues
 
@@ -179,3 +186,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
+| 23a | _à venir_ | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
