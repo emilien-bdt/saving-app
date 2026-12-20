@@ -7,11 +7,12 @@
  * and the page background follow too.
  *
  * 1. Palette: the theme variables of globals.css are replaced by a chalkboard
- *    (slate background, chalk text, chalk-yellow action), so every token-based class
- *    (bg-card, text-primary…) follows without touching the components. A chalkboard
- *    is dark whatever the device setting: same palette in light and dark mode.
+ *    so every token-based class (bg-card, text-primary…) follows without touching the
+ *    components. Like the rest of the site it follows the device setting: dark = the
+ *    chalkboard (slate, chalk, chalk-yellow action), light = the paper menu (cream
+ *    paper, slate ink, coloured pencil).
  * 2. Chalk shapes: classes prefixed with "kitchen-", used through components/look.ts.
- *    Frames drawn with chalk; each dish keeps its own chalk colour (--hue, set inline).
+ *    Frames drawn by hand; each dish keeps its own colour (--hue, set inline).
  *    Handwriting (Caveat, self-hosted) is for titles only: everything you read or tap
  *    in a hurry stays in the system font.
  */
@@ -24,42 +25,83 @@
 }
 
 /* ---------- 1. Palette ---------- */
+
+/* Light mode: the bistro's paper menu, written in slate ink and coloured pencil. */
 :root:has([data-kitchen]) {
-  color-scheme: dark;
-  --background: #222927;
-  --foreground: #f4f1e8;
-  --card: #2a3230;
-  --card-foreground: #f4f1e8;
-  --popover: #2f3836;
-  --popover-foreground: #f4f1e8;
-  --primary: #ffd66b;
-  --primary-foreground: #2a2410;
-  --secondary: #364040;
-  --secondary-foreground: #f4f1e8;
-  --muted: #364040;
-  --muted-foreground: #b7c1ba;
-  --accent: #364040;
-  --accent-foreground: #f4f1e8;
-  --destructive: #ff9a8f;
-  --positive: #a8e08a;
-  --warning: #ffb86b;
-  --border: #46514e;
-  --input: #5a6662;
-  --ring: #ffd66b;
-  --bar: rgb(30 37 35 / 0.9);
+  --background: #f5f1e6;
+  --foreground: #26302c;
+  --card: #fbf8ef;
+  --card-foreground: #26302c;
+  --popover: #fffdf6;
+  --popover-foreground: #26302c;
+  --primary: #2f4a43;
+  --primary-foreground: #fbf8ef;
+  --secondary: #e9e4d5;
+  --secondary-foreground: #26302c;
+  --muted: #e9e4d5;
+  --muted-foreground: #5f6b65;
+  --accent: #e9e4d5;
+  --accent-foreground: #26302c;
+  --destructive: #b3362a;
+  --positive: #3d7a2a;
+  --warning: #a35a00;
+  --border: #d9d3c1;
+  --input: #bdb7a4;
+  --ring: #2f4a43;
+  --bar: rgb(247 243 233 / 0.9);
   --radius: 0.6rem;
 
-  --chalk: rgb(244 241 232 / 0.75);
-  --chalk-faint: rgb(244 241 232 / 0.3);
+  /* The line that draws frames and buttons (ink by day, chalk by night). */
+  --chalk: rgb(38 48 44 / 0.7);
+  --chalk-faint: rgb(38 48 44 / 0.26);
+  --chalk-field: rgb(38 48 44 / 0.045);
+  /* A dish's colour (hue set inline): line, text and light fill. */
+  --dish-line: 0.58 0.13;
+  --dish-text: 0.36 0.09;
+  --dish-fill: 0.09;
   --hand: "Caveat", "Bradley Hand", "Chalkboard SE", cursive;
 }
 
-/* Chalk dust on the board. */
-:root:has([data-kitchen]) body {
-  background-image:
-    radial-gradient(ellipse at 20% 0%, rgb(255 255 255 / 0.06), transparent 50%),
-    radial-gradient(ellipse at 90% 30%, rgb(255 255 255 / 0.035), transparent 45%);
-  background-attachment: fixed;
+/* Dark mode: the chalkboard. */
+@media (prefers-color-scheme: dark) {
+  :root:has([data-kitchen]) {
+    --background: #222927;
+    --foreground: #f4f1e8;
+    --card: #2a3230;
+    --card-foreground: #f4f1e8;
+    --popover: #2f3836;
+    --popover-foreground: #f4f1e8;
+    --primary: #ffd66b;
+    --primary-foreground: #2a2410;
+    --secondary: #364040;
+    --secondary-foreground: #f4f1e8;
+    --muted: #364040;
+    --muted-foreground: #b7c1ba;
+    --accent: #364040;
+    --accent-foreground: #f4f1e8;
+    --destructive: #ff9a8f;
+    --positive: #a8e08a;
+    --warning: #ffb86b;
+    --border: #46514e;
+    --input: #5a6662;
+    --ring: #ffd66b;
+    --bar: rgb(30 37 35 / 0.9);
+
+    --chalk: rgb(244 241 232 / 0.75);
+    --chalk-faint: rgb(244 241 232 / 0.3);
+    --chalk-field: rgb(0 0 0 / 0.22);
+    --dish-line: 0.82 0.11;
+    --dish-text: 0.9 0.09;
+    --dish-fill: 0.1;
+  }
+
+  /* Chalk dust on the board. */
+  :root:has([data-kitchen]) body {
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgb(255 255 255 / 0.06), transparent 50%),
+      radial-gradient(ellipse at 90% 30%, rgb(255 255 255 / 0.035), transparent 45%);
+    background-attachment: fixed;
+  }
 }
 
 /* Titles written by hand. */
@@ -88,14 +130,6 @@
   font-size: 1.9rem;
 }
 
-/* Segmented control (shared/ui/segmented.tsx): its light-mode colours do not suit a dark board. */
-:root:has([data-kitchen]) .rounded-\[10px\].grid {
-  background: rgb(255 255 255 / 0.1);
-}
-:root:has([data-kitchen]) .rounded-\[10px\].grid > :is([aria-current="page"], [aria-pressed="true"]) {
-  background: var(--input);
-}
-
 /*
  * Any card of the module (rounded-2xl + bg-card: lists, forms, home-made cards) becomes
  * a chalk frame, even when it does not go through look.ts.
@@ -119,13 +153,13 @@
   --hue: 70;
   position: relative;
   border-radius: 0.6rem;
-  background: oklch(0.8 0.1 var(--hue) / 0.1);
-  color: oklch(0.9 0.09 var(--hue));
-  border: 2px solid oklch(0.82 0.11 var(--hue) / 0.85);
+  background: oklch(var(--dish-line) var(--hue) / var(--dish-fill));
+  color: oklch(var(--dish-text) var(--hue));
+  border: 2px solid oklch(var(--dish-line) var(--hue) / 0.85);
 }
 :root:has([data-kitchen]) .kitchen-blob.bg-card {
   border-radius: 0.6rem;
-  border: 2px solid oklch(0.82 0.11 var(--hue) / 0.85);
+  border: 2px solid oklch(var(--dish-line) var(--hue) / 0.85);
 }
 
 /* Proposed = sketched: dashed outline, not filled in yet. */
@@ -135,7 +169,7 @@
   background: transparent;
 }
 
-/* Out / absent: plain white chalk. */
+/* Out / absent: no colour. */
 .kitchen-out {
   border-color: var(--chalk-faint);
   background: transparent;
@@ -156,10 +190,10 @@
 
 /* Frame in the colour of a shopping aisle. */
 :root:has([data-kitchen]) .kitchen-tint {
-  border-color: oklch(0.82 0.11 var(--hue) / 0.7);
+  border-color: oklch(var(--dish-line) var(--hue) / 0.7);
 }
 .kitchen-tint-title {
-  color: oklch(0.88 0.1 var(--hue));
+  color: oklch(var(--dish-text) var(--hue));
 }
 
 /* Buttons. */
@@ -174,7 +208,7 @@
   border: 1.5px solid var(--chalk);
 }
 .kitchen-pebble {
-  border: 1.5px solid rgb(244 241 232 / 0.4);
+  border: 1.5px solid var(--chalk-faint);
   transition: transform 100ms ease;
 }
 .kitchen-pebble:active {
@@ -185,9 +219,9 @@
   border-color: var(--primary);
 }
 
-/* Text fields: a darker patch of the board. */
+/* Text fields: a slightly darker patch. */
 .kitchen-field {
-  background: rgb(0 0 0 / 0.22);
+  background: var(--chalk-field);
   border: 1.5px solid var(--chalk-faint);
 }
 

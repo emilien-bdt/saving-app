@@ -92,7 +92,7 @@
 - ⚠️ Rendu pas encore validé à l'écran.
 
 ### Repas — `/repas`
-- **Ambiance « ardoise de bistrot »** (20/12/2026, à valider sur l'iPhone) : tableau noir, cadres à la craie colorés par plat, titres manuscrits (Caveat), toujours sombre ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
+- **Ambiance « ardoise de bistrot »** (20/12/2026, à valider sur l'iPhone) : cadres tracés à la main colorés par plat, titres manuscrits (Caveat) ; sombre = tableau noir et craie, clair = papier crème et encre ardoise (suit l'appareil) ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
 - Semaine (`?semaine=AAAA-Wss`) : sur iPhone, bande des 7 jours (point orange = repas proposés) + le jour choisi (aujourd'hui par défaut), cartes Midi / Soir avec « Autre plat » / « Valider », « Valider la journée » ; sur ordinateur, les 7 jours côte à côte.
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
