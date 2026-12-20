@@ -13,7 +13,7 @@ const idSchema = z.string().min(1).max(64);
 const amountSchema = z.number().int("Quantité entière").positive("Quantité positive").max(100_000).nullable();
 
 function revalidateShopping(): void {
-  revalidatePath("/repas/courses");
+  revalidatePath("/repas");
   revalidatePath("/");
 }
 

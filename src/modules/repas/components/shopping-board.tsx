@@ -1,7 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, ClipboardCopy, ExternalLink, Plus, RotateCcw, Share2, Undo2, X } from "lucide-react";
-import Link from "next/link";
+import { Check, ChevronDown, ClipboardCopy, ExternalLink, Plus, RotateCcw, Share2, Undo2, X } from "lucide-react";
 import { type CSSProperties, useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import {
   addShoppingItem,
@@ -21,8 +20,6 @@ import { AISLE_LOOK } from "./labels";
 type Props = {
   week: string;
   title: string;
-  previousWeek: string;
-  nextWeek: string;
   lines: readonly ShoppingLine[];
   staples: readonly SideOption[];
   ingredientNames: readonly SideOption[];
@@ -48,8 +45,19 @@ function applyChange(lines: readonly ShoppingLine[], change: Change): ShoppingLi
 
 const unitLabel = (unit: ShoppingLine["unit"]) => UNITS.find((item) => item.id === unit)?.label ?? "";
 
-/** The week's shopping list: computed from the meals + basics + manual, by drive aisle, tickable. */
-export function ShoppingBoard({ week, title, previousWeek, nextWeek, lines, staples, ingredientNames }: Props) {
+/** The week's shopping list, under the meals on /repas: computed from the meals + basics + manual, by drive aisle, tickable. */
+export function ShoppingBoard({ week, title, lines, staples, ingredientNames }: Props) {
+  // Phone only (the list is always shown on a computer); opened by /repas#courses (Accueil card).
+  const linked = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("hashchange", onChange);
+      return () => window.removeEventListener("hashchange", onChange);
+    },
+    () => window.location.hash === "#courses",
+    () => false,
+  );
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? linked;
   const [optimistic, addChange] = useOptimistic(lines, applyChange);
   const [, startTransition] = useTransition();
   const [name, setName] = useState("");
@@ -191,23 +199,27 @@ export function ShoppingBoard({ week, title, previousWeek, nextWeek, lines, stap
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Link href={`/repas/courses?semaine=${previousWeek}`} aria-label="Semaine précédente" className={`${look.iconBtn} bg-card!`}>
-            <ChevronLeft className="size-5" aria-hidden />
-          </Link>
-          <div className="px-1">
-            <h2 className="text-[17px] font-semibold">{title}</h2>
-            <p className="text-sm font-medium text-muted-foreground">
-              {done}/{active.length} pris · d&apos;après <Link href={`/repas?semaine=${week}`} className="underline underline-offset-2">les repas de la semaine</Link>
-            </p>
-          </div>
-          <Link href={`/repas/courses?semaine=${nextWeek}`} aria-label="Semaine suivante" className={`${look.iconBtn} bg-card!`}>
-            <ChevronRight className="size-5" aria-hidden />
-          </Link>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 pb-1">
+    <section id="courses" aria-labelledby="courses-title" className="scroll-mt-24 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* Phone: the list is folded under the day, the header opens it. */}
+        <h2 id="courses-title" className="min-w-0 flex-1 sm:flex-none">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="courses-content"
+            onClick={() => setToggled(!open)}
+            className="flex w-full items-center gap-2 px-1 text-left active:opacity-60 sm:pointer-events-none"
+          >
+            <span className="min-w-0">
+              <span className="block text-xl font-bold tracking-tight">Courses</span>
+              <span className="block text-sm font-medium text-muted-foreground">
+                {active.length === 0 ? "Rien à acheter" : `${done}/${active.length} pris`} · {title}
+              </span>
+            </span>
+            <ChevronDown className={`ml-auto size-5 shrink-0 text-muted-foreground transition-transform sm:hidden ${open ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+        </h2>
+        <div className={`${open ? "flex" : "hidden"} flex-wrap items-center gap-3 sm:flex`}>
           {done > 0 ? (
             <button type="button" onClick={() => run({ type: "uncheckAll" }, () => uncheckAllItems(week))} className={`${look.btn} ${look.btnPlain} ${look.btnSm}`}>
               <RotateCcw className="size-4" aria-hidden />
@@ -227,6 +239,7 @@ export function ShoppingBoard({ week, title, previousWeek, nextWeek, lines, stap
         </div>
       </div>
 
+      <div id="courses-content" className={`${open ? "" : "hidden"} space-y-4 sm:block`}>
       {notice ? (
         <p className="inline-flex items-center gap-2 rounded-xl bg-positive/15 px-4 py-2.5 text-[15px] text-positive">
           <Check className="size-4" aria-hidden />
@@ -305,11 +318,11 @@ export function ShoppingBoard({ week, title, previousWeek, nextWeek, lines, stap
                 className={`${look.day} ${look.tint} ${look.dayTight} min-h-36`}
                 aria-labelledby={`aisle-${aisle.id}`}
               >
-                <h2 id={`aisle-${aisle.id}`} className={`${look.tintTitle} mb-1`}>
+                <h3 id={`aisle-${aisle.id}`} className={`${look.tintTitle} mb-1`}>
                   <span aria-hidden>{AISLE_LOOK[aisle.id]?.emoji}</span>
                   {aisle.label}
                   <span className="text-muted-foreground">· {inAisle.filter((line) => !line.checked).length}</span>
-                </h2>
+                </h3>
                 <ul>{inAisle.map(row)}</ul>
               </section>
             );
@@ -339,6 +352,7 @@ export function ShoppingBoard({ week, title, previousWeek, nextWeek, lines, stap
           </ul>
         </details>
       ) : null}
-    </div>
+      </div>
+    </section>
   );
 }

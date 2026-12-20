@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 25/11/2026, étape 22 bis reprise de l'historique à l'import).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étape 23 courses sur la page des repas).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -35,7 +35,7 @@
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
 - To do : **Tâches · Listes**, bouton **+ Tâche** sur toutes les pages.
-- Repas : **Semaine · Courses · Plats** + ⚙︎ Paramètres, bouton **+ Repas**.
+- Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
 
 ### Piloter — `/finances` (lecture seule)
 - Navigation par mois (`?mois=AAAA-MM`).
@@ -102,7 +102,7 @@
 - Style iOS commun (classes du module dans `components/look.ts`) ; pastille de couleur par plat.
 - **Plats** (`/repas/plats`) : recherche, filtres (à compléter, doublons probables, archivés), fusion en un geste, éditeur (nom, ingrédients pour un repas à 2 avec quantité / unité / rayon du drive, archiver, fusionner, supprimer si jamais mangé). Ingrédients pré-remplis d'après les courses des Excel (« suggéré » à valider).
 - Repas = plat (facultatif) + **accompagnements** (chips, salade, concombre, feta…, liste dans Repas › Paramètres) ; la génération propose les accompagnements habituels du plat ; « Ce n'est pas un plat » dans Plats.
-- **Courses** (`/repas/courses?semaine=`) : liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
+- **Courses** (sous la semaine, sur la même page `/repas?semaine=` ; `/repas/courses` redirige vers `/repas#courses`) : section « Courses » sous la grille (ordinateur), repliable sous le jour choisi (iPhone, ouverte par la carte Courses de l'Accueil) ; recalculée dès qu'un repas change ; liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
 - Import des menus Excel : `npm run import:repas -- --replace ~/Documents/Ressources/Autres/Repas/*.xlsx` (48 fichiers → 47 semaines, 524 repas, 190 plats, 126 plats avec ingrédients suggérés) ; formats `repas-JJ-MM-AA` et `planning-menu-JJ-MM`.
 - ⚠️ Rendu pas encore validé à l'écran.
 
@@ -179,3 +179,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
+| 23 | — | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
