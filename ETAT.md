@@ -188,4 +188,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
 | 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
 | 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
-| 23e | _à venir_ | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
+| 23e | `3726ba1` | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
