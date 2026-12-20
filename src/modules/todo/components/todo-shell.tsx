@@ -3,6 +3,7 @@ import { getNavApps } from "@/modules/navigation";
 import { requireModule } from "@/shared/auth/server";
 import { AppTabBar } from "@/shared/navigation/app-tab-bar";
 import { todayIso } from "@/shared/lib/today";
+import { vapidFromEnv } from "@/shared/push/web-push";
 import { getGroups, getLists, getMembers } from "../data/lists";
 import { getOpenTasks } from "../data/tasks";
 import { inSmartList, SMART_LISTS, type SmartListId } from "../domain/views";
@@ -20,7 +21,7 @@ export async function TodoShell({ children }: { children: ReactNode }) {
   return (
     <>
       <AppTabBar apps={getNavApps(scope.disabledModules)} />
-      <TodoFrame sidebar={<TodoSidebar lists={lists} groups={groups} counts={counts} hidden={hidden} />}>{children}</TodoFrame>
+      <TodoFrame sidebar={<TodoSidebar lists={lists} groups={groups} counts={counts} hidden={hidden} pushKey={vapidFromEnv()?.publicKey ?? null} />}>{children}</TodoFrame>
     </>
   );
 }

@@ -19,6 +19,7 @@
     "import:excel": "tsx scripts/import-excel.ts",
     "import:repas": "tsx scripts/import-repas.ts",
     "auth:hash": "node scripts/hash-password.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

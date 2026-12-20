@@ -1,4 +1,4 @@
--- To do façon Microsoft To Do : Ma journée (personnelle), étapes, rappels, répétitions, dossiers de listes, tri, attribution.
+-- To do façon Microsoft To Do : Ma journée (personnelle), étapes, rappels (+ appareils notifiés), répétitions, dossiers de listes, tri, attribution.
 -- Purely additive: no existing row is changed except the new sortOrder column, filled to keep today's order.
 -- CreateEnum
 CREATE TYPE "TodoRepeatUnit" AS ENUM ('DAY', 'WEEK', 'MONTH', 'YEAR');
@@ -90,6 +90,28 @@ ALTER TABLE "todo_my_day" ADD CONSTRAINT "todo_my_day_taskId_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "todo_my_day" ADD CONSTRAINT "todo_my_day_userId_fkey" FOREIGN KEY ("userId") REFERENCES "account_user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Reminders sent as notifications (Web Push).
+-- CreateTable
+CREATE TABLE "todo_push_subscription" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "endpoint" TEXT NOT NULL,
+    "p256dh" TEXT NOT NULL,
+    "auth" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "todo_push_subscription_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "todo_push_subscription_endpoint_key" ON "todo_push_subscription"("endpoint");
+
+-- CreateIndex
+CREATE INDEX "todo_push_subscription_userId_idx" ON "todo_push_subscription"("userId");
+
+-- AddForeignKey
+ALTER TABLE "todo_push_subscription" ADD CONSTRAINT "todo_push_subscription_userId_fkey" FOREIGN KEY ("userId") REFERENCES "account_user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Keep today's display order as the initial manual order (important first, then due date, then oldest).
 UPDATE "todo_task" AS t SET "sortOrder" = o.rank

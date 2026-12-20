@@ -138,3 +138,18 @@ model TodoMyDay {
   @@index([userId, day])
   @@map("todo_my_day")
 }
+
+/// Device that receives the reminders (Web Push subscription of the installed app / browser).
+model TodoPushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Push service URL (unique per device and browser).
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("todo_push_subscription")
+}

@@ -36,6 +36,7 @@ export function DueOptions({ value, today, onChange }: { value: string | null; t
 
 export function ReminderOptions({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
   const [now] = useState(() => new Date());
+  const [notified] = useState(() => typeof Notification !== "undefined" && Notification.permission === "granted");
   const current = value ? isoToParis(value) : null;
   const [date, setDate] = useState(current?.date ?? isoToParis(addHour(now).toISOString()).date);
   const [time, setTime] = useState(current?.time ?? "09:00");
@@ -59,6 +60,7 @@ export function ReminderOptions({ value, onChange }: { value: string | null; onC
           OK
         </button>
       </div>
+      {!notified ? <p className="px-3 pb-1 text-[13px] text-muted-foreground">Pour une notification à l&apos;heure, active les notifications sous tes listes.</p> : null}
     </div>
   );
 }

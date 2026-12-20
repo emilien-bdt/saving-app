@@ -61,6 +61,9 @@ docker compose up -d --build
 ```
 Les nouvelles migrations s'appliquent automatiquement (`save-migrate`).
 
+## Rappels To do en notifications (facultatif)
+Sur le Mac : `npm run push:keys -- mailto:ton@email`, recopier les trois lignes `VAPID_…` dans le `.env` du serveur (`save/.env`), puis `docker compose up -d save-app`. Sur chaque appareil : To do › « Activer sur cet appareil » (iPhone : depuis l'icône de l'écran d'accueil, iOS 16.4+). Ne pas régénérer les clés ensuite (chaque appareil devrait réactiver).
+
 ## Sauvegardes
 `deploy/backup.sh` → `backups/save-AAAA-MM-JJ.dump` (30 jours). Cron :
 ```

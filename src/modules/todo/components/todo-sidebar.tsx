@@ -10,6 +10,7 @@ import { SMART_LISTS, type SmartListId } from "../domain/views";
 import type { GroupItem, ListItem } from "../view-models";
 import { GroupEditor } from "./group-editor";
 import { ListEditor } from "./list-editor";
+import { PushToggle } from "./push-toggle";
 import { ListGlyph, SMART_STYLE } from "./view-style";
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
   counts: Record<SmartListId, number>;
   /** Smart lists not worth showing (e.g. "Attribuées à moi" without a household). */
   hidden: readonly SmartListId[];
+  /** VAPID public key; null = notifications not set up on the server. */
+  pushKey: string | null;
 };
 
 const rowClass =
@@ -38,7 +41,7 @@ function Row({ href, active, icon, label, count, aside }: { href: string; active
 }
 
 /** Smart lists, then the person's folders and lists, + new list / folder; search on top. */
-export function TodoSidebar({ lists, groups, counts, hidden }: Props) {
+export function TodoSidebar({ lists, groups, counts, hidden, pushKey }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [editor, setEditor] = useState<{ kind: "list"; groupId: string | null } | { kind: "group"; group: GroupItem | null } | null>(null);
@@ -167,6 +170,8 @@ export function TodoSidebar({ lists, groups, counts, hidden }: Props) {
           <FolderPlus className="size-[18px]" aria-hidden />
         </button>
       </div>
+
+      {pushKey ? <PushToggle publicKey={pushKey} /> : null}
 
       {editor?.kind === "list" ? <ListEditor list={null} groups={groups} defaultGroupId={editor.groupId} onClose={() => setEditor(null)} /> : null}
       {editor?.kind === "group" ? <GroupEditor group={editor.group} onClose={() => setEditor(null)} /> : null}

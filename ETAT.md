@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étapes 23a-23d To do façon Microsoft To Do).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étapes 23a-23e To do façon Microsoft To Do).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -11,7 +11,7 @@
 | Environnement | **En ligne** : https://save.emilienbourdet.fr (VPS OVH, compose principal de `/Serveur OVH - minecraft`, dossier `save` = clone git) ; mise à jour = `git pull` + `docker compose up -d --build save-migrate save-app` (voir `deploy/README.md`). Local (`npm run dev`) = tests uniquement. |
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
-| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23d faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée) ; reste 23e rappels en notifications. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
+| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
 | Tests | 290 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
@@ -89,6 +89,7 @@
 - **Ajout rapide** : titre + Échéance, Rappel, Répéter, ⭐ ; la liste ouverte donne le reste (Ma journée, Important, Planifié = aujourd'hui…).
 - **Détail** (chaque changement enregistré aussitôt) : titre, ⭐, étapes (cocher, renommer, promouvoir en tâche, supprimer), Ma journée, rappel (plus tard, demain 9 h, semaine prochaine, au choix), échéance, répéter (jour, jours ouvrés, semaine, mois, an, personnalisé : tous les N + jours de la semaine), liste, attribuée à (listes partagées), note, créée / terminée le, supprimer.
 - **Listes** : emoji, couleur, partage foyer, dossier ; **dossiers** repliables (personnels) ; tri par liste (personnalisé, importance, échéance, alphabétique, création, inverser) ; **glisser-déposer** par la poignée ⋮⋮ en ordre personnalisé ; Terminées repliables + « Effacer les terminées ».
+- **Rappels** : notification à l'heure sur les appareils activés (« Notifications des rappels » sous les listes ; iPhone : depuis l'icône de l'écran d'accueil), au créateur et au membre attribué ; un rappel en retard de plus de 6 h n'est plus envoyé.
 - Accueil : widget = Ma journée + en retard / du jour.
 - ⚠️ À valider sur l'iPhone (gestes balayer et glisser testés seulement au simulateur) ; ordre des listes : pas encore de glisser-déposer (ordre de création, rangement par dossier).
 
@@ -122,7 +123,7 @@ D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), geste
 ### Chantier To do façon Microsoft To Do (validé le 20/12/2026)
 - ~~23a. Migration additive + logique~~ : Ma journée, Important, Planifié, Attribuées à moi, Tâches, Toutes, Terminées (`domain/views.ts`), suggestions de Ma journée, tri (5 critères + inverser), répétitions (`domain/repeat.ts`).
 - ~~23b-d. Écrans~~ : navigation (iPhone : écran des listes ; ordinateur : 3 colonnes), détail d'une tâche, dossiers, glisser-déposer, balayer, recherche, attribution.
-- 23e. Rappels en notifications (Web Push, PWA iOS 16.4+).
+- ~~23e. Rappels en notifications~~ : Web Push sans dépendance (`shared/push/web-push.ts`, RFC 8291 + VAPID), envoi chaque minute (`src/instrumentation.ts` → `todo/reminders.ts`), appareils dans `todo_push_subscription`, « Activer sur cet appareil » sous les listes. **À faire au déploiement** : `npm run push:keys` puis clés `VAPID_…` dans `save/.env`.
 
 ### Ensuite
 0. **Valider à l'écran** l'Accueil et To do (Repas validé le 24/11/2026).
@@ -187,3 +188,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
 | 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
 | 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
+| 23e | _à venir_ | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
