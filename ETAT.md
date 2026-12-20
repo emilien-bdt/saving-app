@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étape 23 courses sur la page des repas).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étape 24 déplacer un repas sur iPhone).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -96,7 +96,7 @@
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
 - **Photo du plat** : ajoutée depuis Plats ou depuis un repas (appareil photo ou photothèque), affichée sur la carte du repas, dans Plats et sur l'Accueil.
-- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger) ; sur iPhone, seulement entre midi et soir du jour affiché.
+- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger, le repas survolé et la destination s'affichent sous le doigt). Sur iPhone (« ⋮⋮ Déplacer ») : lâcher sur un jour de la bande = même créneau ce jour-là ; rester ½ s sur un jour l'ouvre pour lâcher sur Midi ou Soir ; la bande reste en haut pendant le geste ; l'écran passe ensuite au jour de destination.
 - « + Repas » partout (date + créneau au choix).
 - Widget Accueil : midi, soir, demain soir, repas prévus / validés de la semaine.
 - Style iOS commun (classes du module dans `components/look.ts`) ; pastille de couleur par plat.
@@ -179,4 +179,5 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
-| 23 | — | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
+| 23 | `da453fb` | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
+| 24 | — | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
