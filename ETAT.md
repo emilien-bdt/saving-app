@@ -186,4 +186,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
-| 23a | _à venir_ | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
+| 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
