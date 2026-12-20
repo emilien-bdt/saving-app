@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ShoppingPage } from "@/modules/repas/components/shopping-page";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Courses – Save" };
-
-export default function Page({ searchParams }: PageProps<"/repas/courses">) {
-  return <ShoppingPage searchParams={searchParams} />;
+/** Old address: the shopping list now sits under the meals on /repas. */
+export default async function Page({ searchParams }: PageProps<"/repas/courses">) {
+  const { semaine } = await searchParams;
+  redirect(typeof semaine === "string" ? `/repas?semaine=${encodeURIComponent(semaine)}#courses` : "/repas#courses");
 }

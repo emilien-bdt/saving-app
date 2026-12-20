@@ -35,7 +35,8 @@
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
 - To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
-- Repas : **Semaine · Courses · Plats** + ⚙︎ Paramètres, bouton **+ Repas**.
+- To do : **Tâches · Listes**, bouton **+ Tâche** sur toutes les pages.
+- Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
 
 ### Piloter — `/finances` (lecture seule)
 - Navigation par mois (`?mois=AAAA-MM`).
@@ -99,13 +100,13 @@
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
 - **Photo du plat** : ajoutée depuis Plats ou depuis un repas (appareil photo ou photothèque), affichée sur la carte du repas, dans Plats et sur l'Accueil.
-- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger) ; sur iPhone, seulement entre midi et soir du jour affiché.
+- Glisser-déposer par la poignée ⋮⋮ (déplacer ou échanger, le repas survolé et la destination s'affichent sous le doigt). Sur iPhone (« ⋮⋮ Déplacer ») : lâcher sur un jour de la bande = même créneau ce jour-là ; rester ½ s sur un jour l'ouvre pour lâcher sur Midi ou Soir ; la bande reste en haut pendant le geste ; l'écran passe ensuite au jour de destination.
 - « + Repas » partout (date + créneau au choix).
 - Widget Accueil : midi, soir, demain soir, repas prévus / validés de la semaine.
 - Style iOS commun (classes du module dans `components/look.ts`) ; pastille de couleur par plat.
 - **Plats** (`/repas/plats`) : recherche, filtres (à compléter, doublons probables, archivés), fusion en un geste, éditeur (nom, ingrédients pour un repas à 2 avec quantité / unité / rayon du drive, archiver, fusionner, supprimer si jamais mangé). Ingrédients pré-remplis d'après les courses des Excel (« suggéré » à valider).
 - Repas = plat (facultatif) + **accompagnements** (chips, salade, concombre, feta…, liste dans Repas › Paramètres) ; la génération propose les accompagnements habituels du plat ; « Ce n'est pas un plat » dans Plats.
-- **Courses** (`/repas/courses?semaine=`) : liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
+- **Courses** (sous la semaine, sur la même page `/repas?semaine=` ; `/repas/courses` redirige vers `/repas#courses`) : section « Courses » sous la grille (ordinateur), repliable sous le jour choisi (iPhone, ouverte par la carte Courses de l'Accueil) ; recalculée dès qu'un repas change ; liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
 - Import des menus Excel : `npm run import:repas -- --replace ~/Documents/Ressources/Autres/Repas/*.xlsx` (48 fichiers → 47 semaines, 524 repas, 190 plats, 126 plats avec ingrédients suggérés) ; formats `repas-JJ-MM-AA` et `planning-menu-JJ-MM`.
 - ⚠️ Rendu pas encore validé à l'écran.
 
@@ -191,3 +192,5 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
 | 23e | `3726ba1` | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
 | 24 | `07f774f` | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |
+| 25 | `da453fb` | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
+| 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |

@@ -11,6 +11,6 @@ export const repasModule: AppModule = {
   tileClass: "bg-app-repas",
   widgets: [
     { id: "repas", title: "Repas", href: "/repas", size: "full", order: 10, component: RepasHomeWidget },
-    { id: "courses", title: "Courses", href: "/repas/courses", size: "half", order: 40, icon: ShoppingCart, component: CoursesHomeWidget },
+    { id: "courses", title: "Courses", href: "/repas#courses", size: "half", order: 40, icon: ShoppingCart, component: CoursesHomeWidget },
   ],
 };
