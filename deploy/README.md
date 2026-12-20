@@ -8,6 +8,7 @@
 >
 > Mise à jour :
 > ```bash
+> cd "/Serveur OVH - minecraft" && sudo docker compose exec -T save-db pg_dump -U save -d save -Fc > ~/save-$(date +%F).dump
 > cd "/Serveur OVH - minecraft/save" && sudo git pull
 > cd .. && sudo docker compose up -d --build save-migrate save-app
 > sudo docker compose logs save-migrate

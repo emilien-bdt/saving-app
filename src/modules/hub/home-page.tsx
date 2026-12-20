@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { ChevronRight } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireSession } from "@/shared/auth/server";
@@ -11,6 +12,8 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { getNavApps } from "../navigation";
 import { appModules } from "../registry";
 import { ProfileMenu } from "./profile-menu";
+import { latestVersion, releasesFor, WHATS_NEW_COOKIE } from "./whats-new";
+import { WhatsNewBanner } from "./whats-new-seen";
 
 function todayHeading(): string {
   return format(new Date(`${todayIso()}T12:00:00`), "EEEE d MMMM", { locale: fr });
@@ -26,6 +29,8 @@ export async function HomePage() {
     .filter((module) => !scope.disabledModules.includes(module.id))
     .flatMap((module) => (module.widgets ?? []).map((widget) => ({ widget, module })))
     .sort((a, b) => a.widget.order - b.widget.order);
+  const seenVersion = (await cookies()).get(WHATS_NEW_COOKIE)?.value;
+  const news = seenVersion === latestVersion ? undefined : releasesFor(scope.disabledModules).find((release) => release.version === latestVersion);
 
   return (
     <>
@@ -33,6 +38,13 @@ export async function HomePage() {
       <PageHeader title="Accueil" eyebrow={todayHeading()} actions={<ProfileMenu name={scope.name} />} />
       <main className={ios.page}>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {news ? (
+            <WhatsNewBanner
+              version={news.version}
+              cookie={WHATS_NEW_COOKIE}
+              headline={news.headline}
+            />
+          ) : null}
           {widgets.map(({ widget, module }) => {
             const Icon = widget.icon ?? module.icon;
             const Content = widget.component;

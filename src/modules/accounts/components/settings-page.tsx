@@ -1,5 +1,6 @@
-import { ChevronRight, LogOut, ShieldCheck } from "lucide-react";
+import { ChevronRight, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { latestVersion } from "@/modules/hub/whats-new";
 import { getNavApps } from "@/modules/navigation";
 import { logout } from "@/shared/auth/actions";
 import { requireSession } from "@/shared/auth/server";
@@ -53,8 +54,8 @@ export async function SettingsPage() {
         </section>
 
         {scope.role === "ADMIN" ? (
-          <section aria-label="Administration">
-            <Link href="/admin" className={`${ios.group} ${ios.rowButton}`}>
+          <section aria-label="Administration" className={ios.group}>
+            <Link href="/admin" className={ios.rowButton}>
               <span className="inline-flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
                 <ShieldCheck className="size-4" aria-hidden />
               </span>
@@ -63,6 +64,17 @@ export async function SettingsPage() {
             </Link>
           </section>
         ) : null}
+
+        <section aria-label="Nouveautés" className={ios.group}>
+          <Link href="/nouveautes" className={ios.rowButton}>
+            <span className="inline-flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <Sparkles className="size-4" aria-hidden />
+            </span>
+            <span className="flex-1 text-[17px]">Nouveautés</span>
+            <span className="text-[15px] text-muted-foreground">Version {latestVersion}</span>
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+          </Link>
+        </section>
 
         <form action={logout}>
           <button type="submit" className={`${ios.group} ${ios.rowButton} justify-center text-[17px] text-destructive`}>

@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étapes 23a-23e To do façon Microsoft To Do).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 21/12/2026, **version 1.1** : To do façon Microsoft To Do + Post-it, Repas ardoise + courses sur la même page, page Nouveautés).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -12,7 +12,8 @@
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Tests | 290 tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
+| Tests | 313 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -30,12 +31,12 @@
 
 ### Accueil — `/`
 - Grand titre « Accueil » + date, pastille profil (déconnexion).
+- Carte **Nouveau dans Save x.y** en tête tant que la personne ne l'a ni ouverte ni fermée (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
 - Cartes dans l'ordre : **Repas** (ce midi, ce soir, demain soir, proposé / validé), **To do** (en retard + du jour, cochables), **Finances** (total, tendance du mois, dépenses / prévu) et **Courses** (articles restants, progression) côte à côte.
 
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
 - To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
-- To do : **Tâches · Listes**, bouton **+ Tâche** sur toutes les pages.
 - Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
 
 ### Piloter — `/finances` (lecture seule)
@@ -196,3 +197,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 25 | `da453fb` | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
 | 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
 | 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
+| 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |
