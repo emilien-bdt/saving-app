@@ -288,7 +288,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
             return (
               <div
                 style={hueStyle(meal)}
-                className={`relative overflow-hidden rounded-2xl bg-card p-4 ${meal.kind === "OUT" ? "text-muted-foreground" : ""} ${isOver ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
+                className={`${look.mealCard} ${meal.kind === "OUT" ? look.out : validated ? "" : look.proposed} ${isOver ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
               >
                 {meal.photoUrl ? (
                   <button type="button" onClick={() => setEditing({ key, meal })} className="-mx-4 -mt-4 mb-3 block w-[calc(100%+2rem)]" aria-label={`Modifier « ${mealTitle(meal)} »`}>
