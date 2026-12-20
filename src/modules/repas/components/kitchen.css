@@ -1,273 +1,199 @@
 /*
- * « Cuisine / pâte à modeler » look of the Repas module (décision du 20/12/2026).
+ * « Ardoise de bistrot » look of the Repas module (décision du 20/12/2026).
  *
  * Global stylesheet imported by repas-shell.tsx. Nothing leaks to the other modules:
  * every rule depends on the [data-kitchen] marker rendered by RepasShell, read from
  * the root with :has() so that sheets (rendered in a portal on <body>), the tab bar
  * and the page background follow too.
  *
- * 1. Palette: the theme variables of globals.css are replaced by warm kitchen tones
- *    (cream, terracotta, olive), so every token-based class (bg-card, text-primary…)
- *    follows without touching the components.
- * 2. Clay shapes: classes prefixed with "kitchen-", used through components/look.ts.
- *    A piece of clay = soft pastel colour, thick rounded edge, a ledge underneath
- *    and an inner highlight. Each dish keeps its own hue (--hue, set inline).
+ * 1. Palette: the theme variables of globals.css are replaced by a chalkboard
+ *    (slate background, chalk text, chalk-yellow action), so every token-based class
+ *    (bg-card, text-primary…) follows without touching the components. A chalkboard
+ *    is dark whatever the device setting: same palette in light and dark mode.
+ * 2. Chalk shapes: classes prefixed with "kitchen-", used through components/look.ts.
+ *    Frames drawn with chalk; each dish keeps its own chalk colour (--hue, set inline).
+ *    Handwriting (Caveat, self-hosted) is for titles only: everything you read or tap
+ *    in a hurry stays in the system font.
  */
+
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-600.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 /* ---------- 1. Palette ---------- */
 :root:has([data-kitchen]) {
-  --background: #f6ecdb;
-  --foreground: #3b2a1e;
-  --card: #fffaf1;
-  --card-foreground: #3b2a1e;
-  --popover: #fffaf1;
-  --popover-foreground: #3b2a1e;
-  --primary: #bf4318;
-  --primary-foreground: #fffaf1;
-  --secondary: #efe1ca;
-  --secondary-foreground: #3b2a1e;
-  --muted: #efe1ca;
-  --muted-foreground: #75604d;
-  --accent: #efe1ca;
-  --accent-foreground: #3b2a1e;
-  --destructive: #b3261e;
-  --positive: #4a7411;
-  --warning: #a34a00;
-  --border: #e5d5bb;
-  --input: #d6c3a5;
-  --ring: #bf4318;
-  --bar: rgb(250 241 226 / 0.88);
-  --radius: 0.95rem;
+  color-scheme: dark;
+  --background: #222927;
+  --foreground: #f4f1e8;
+  --card: #2a3230;
+  --card-foreground: #f4f1e8;
+  --popover: #2f3836;
+  --popover-foreground: #f4f1e8;
+  --primary: #ffd66b;
+  --primary-foreground: #2a2410;
+  --secondary: #364040;
+  --secondary-foreground: #f4f1e8;
+  --muted: #364040;
+  --muted-foreground: #b7c1ba;
+  --accent: #364040;
+  --accent-foreground: #f4f1e8;
+  --destructive: #ff9a8f;
+  --positive: #a8e08a;
+  --warning: #ffb86b;
+  --border: #46514e;
+  --input: #5a6662;
+  --ring: #ffd66b;
+  --bar: rgb(30 37 35 / 0.9);
+  --radius: 0.6rem;
 
-  /* Clay material: light from the top left, shade at the bottom right. */
-  --clay-light: rgb(255 255 255 / 0.85);
-  --clay-shade: rgb(120 80 40 / 0.16);
-  --clay-drop: rgb(120 80 40 / 0.2);
-  --clay-ledge: #e3d0b1;
-  --clay-dent: #efe2cc;
-  --clay-primary-ledge: #8f2f0e;
-  --clay-positive-ledge: #34540a;
-  --clay-blob-l: 0.9;
-  --clay-blob-c: 0.075;
-  --clay-blob-ledge-l: 0.76;
-  --clay-blob-text-l: 0.3;
-  --clay-soft-l: 0.955;
-  --clay-soft-c: 0.04;
+  --chalk: rgb(244 241 232 / 0.75);
+  --chalk-faint: rgb(244 241 232 / 0.3);
+  --hand: "Caveat", "Bradley Hand", "Chalkboard SE", cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:has([data-kitchen]) {
-    --background: #1c1511;
-    --foreground: #f7ecdd;
-    --card: #2a201a;
-    --card-foreground: #f7ecdd;
-    --popover: #33271f;
-    --popover-foreground: #f7ecdd;
-    --primary: #ff9a66;
-    --primary-foreground: #2a1206;
-    --secondary: #3a2d24;
-    --secondary-foreground: #f7ecdd;
-    --muted: #3a2d24;
-    --muted-foreground: #c7b5a2;
-    --accent: #3a2d24;
-    --accent-foreground: #f7ecdd;
-    --destructive: #ff7b72;
-    --positive: #a3d163;
-    --warning: #ffb057;
-    --border: #43352b;
-    --input: #57463a;
-    --ring: #ff9a66;
-    --bar: rgb(33 25 20 / 0.86);
-
-    --clay-light: rgb(255 240 220 / 0.09);
-    --clay-shade: rgb(0 0 0 / 0.3);
-    --clay-drop: rgb(0 0 0 / 0.45);
-    --clay-ledge: #17110d;
-    --clay-dent: #211914;
-    --clay-primary-ledge: #b85a2c;
-    --clay-positive-ledge: #5f8a2a;
-    --clay-blob-l: 0.36;
-    --clay-blob-c: 0.06;
-    --clay-blob-ledge-l: 0.25;
-    --clay-blob-text-l: 0.94;
-    --clay-soft-l: 0.3;
-    --clay-soft-c: 0.035;
-  }
-}
-
-/* Rounded system font (SF Pro Rounded on iPhone and Mac) + a gingham tablecloth edge at the top. */
+/* Chalk dust on the board. */
 :root:has([data-kitchen]) body {
-  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   background-image:
-    linear-gradient(to bottom, transparent, var(--background) 9rem),
-    repeating-linear-gradient(0deg, rgb(191 67 24 / 0.1) 0 14px, transparent 14px 28px),
-    repeating-linear-gradient(90deg, rgb(191 67 24 / 0.1) 0 14px, transparent 14px 28px);
-  background-repeat: no-repeat;
-  background-size: 100% 9rem;
+    radial-gradient(ellipse at 20% 0%, rgb(255 255 255 / 0.06), transparent 50%),
+    radial-gradient(ellipse at 90% 30%, rgb(255 255 255 / 0.035), transparent 45%);
+  background-attachment: fixed;
+}
+
+/* Titles written by hand. */
+:root:has([data-kitchen]) :is(h1, h2, h3):not(.uppercase),
+.kitchen-hand {
+  font-family: var(--hand);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:root:has([data-kitchen]) h1 {
+  font-size: 46px;
+}
+:root:has([data-kitchen]) :is(h2, h3):not(.uppercase) {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+/* Small print inside a title (« aujourd'hui », counters) stays in the system font. */
+:root:has([data-kitchen]) :is(h2, h3) > span[class*="text-["] {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+.kitchen-hand {
+  font-size: 1.55rem;
+  line-height: 1.05;
+}
+.kitchen-hand-lg {
+  font-size: 1.9rem;
+}
+
+/* Segmented control (shared/ui/segmented.tsx): its light-mode colours do not suit a dark board. */
+:root:has([data-kitchen]) .rounded-\[10px\].grid {
+  background: rgb(255 255 255 / 0.1);
+}
+:root:has([data-kitchen]) .rounded-\[10px\].grid > :is([aria-current="page"], [aria-pressed="true"]) {
+  background: var(--input);
 }
 
 /*
  * Any card of the module (rounded-2xl + bg-card: lists, forms, home-made cards) becomes
- * a slab of clay, even when it does not go through look.ts.
+ * a chalk frame, even when it does not go through look.ts.
  */
 :root:has([data-kitchen]) .rounded-2xl.bg-card,
 .kitchen-slab {
-  border-radius: 1.6rem;
-  box-shadow:
-    0 4px 0 var(--clay-ledge),
-    0 12px 22px -6px var(--clay-drop),
-    inset 2px 3px 3px var(--clay-light),
-    inset -3px -4px 6px var(--clay-shade);
+  border-radius: 0.7rem;
+  background: transparent;
+  border: 1.5px solid var(--chalk-faint);
 }
 
-/* ---------- 2. Clay shapes ---------- */
+/* ---------- 2. Chalk shapes ---------- */
 
-/* Today's slab (an outline: the slab's relief already uses box-shadow). */
 .kitchen-today {
-  outline: 3px solid var(--primary);
-  outline-offset: 3px;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1.5px var(--primary);
 }
 
-/* A meal, a dish: a coloured blob of clay (colour from --hue). */
+/* A meal, a dish: a frame in the dish's chalk colour (--hue). */
 .kitchen-blob {
   --hue: 70;
   position: relative;
-  border-radius: 1.4rem;
-  background: oklch(var(--clay-blob-l) var(--clay-blob-c) var(--hue));
-  color: oklch(var(--clay-blob-text-l) 0.06 var(--hue));
-  box-shadow:
-    0 5px 0 oklch(var(--clay-blob-ledge-l) 0.09 var(--hue)),
-    0 12px 16px -4px var(--clay-drop),
-    inset 3px 4px 5px var(--clay-light),
-    inset -4px -5px 8px oklch(0.5 0.1 var(--hue) / 0.18);
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
+  border-radius: 0.6rem;
+  background: oklch(0.8 0.1 var(--hue) / 0.1);
+  color: oklch(0.9 0.09 var(--hue));
+  border: 2px solid oklch(0.82 0.11 var(--hue) / 0.85);
+}
+:root:has([data-kitchen]) .kitchen-blob.bg-card {
+  border-radius: 0.6rem;
+  border: 2px solid oklch(0.82 0.11 var(--hue) / 0.85);
 }
 
-/* Secondary text on a blob keeps the hue instead of the neutral grey. */
-.kitchen-blob .text-muted-foreground {
-  color: oklch(var(--clay-blob-text-l) 0.06 var(--hue) / 0.72);
+/* Proposed = sketched: dashed outline, not filled in yet. */
+.kitchen-proposed,
+:root:has([data-kitchen]) .kitchen-proposed.bg-card {
+  border-style: dashed;
+  background: transparent;
 }
 
-@media (hover: hover) {
-  .kitchen-blob-lift:hover {
-    transform: translateY(-2px) rotate(-0.4deg);
-  }
-}
-
-/* Proposed = still soft: paler, with a stitched outline. */
-.kitchen-proposed {
-  background: oklch(var(--clay-soft-l) var(--clay-soft-c) var(--hue));
-  box-shadow:
-    0 4px 0 oklch(var(--clay-blob-ledge-l) 0.05 var(--hue) / 0.55),
-    inset 3px 4px 5px var(--clay-light),
-    inset -3px -4px 6px oklch(0.5 0.1 var(--hue) / 0.1);
-  outline: 2px dashed oklch(0.66 0.13 var(--hue) / 0.6);
-  outline-offset: -7px;
-}
-
-/* Out / absent: grey clay, no colour. */
+/* Out / absent: plain white chalk. */
 .kitchen-out {
-  background: var(--muted);
+  border-color: var(--chalk-faint);
+  background: transparent;
   color: var(--muted-foreground);
   font-style: italic;
-  box-shadow:
-    0 4px 0 var(--clay-ledge),
-    inset 3px 4px 5px var(--clay-light),
-    inset -3px -4px 6px var(--clay-shade);
 }
 
-/* Empty slot: a dent pressed into the clay. */
+/* Empty slot: a dotted placeholder. */
 .kitchen-dent {
-  border-radius: 1.4rem;
-  background: var(--clay-dent);
-  box-shadow:
-    inset 4px 5px 9px var(--clay-shade),
-    inset -3px -3px 6px var(--clay-light);
+  border-radius: 0.6rem;
+  border: 1.5px dotted var(--chalk-faint);
 }
 
 .kitchen-over {
-  outline: 3px solid var(--primary);
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* Tinted slab (one colour per shopping aisle). */
-.kitchen-tint {
-  background: oklch(var(--clay-soft-l) var(--clay-soft-c) var(--hue));
+/* Frame in the colour of a shopping aisle. */
+:root:has([data-kitchen]) .kitchen-tint {
+  border-color: oklch(0.82 0.11 var(--hue) / 0.7);
+}
+.kitchen-tint-title {
+  color: oklch(0.88 0.1 var(--hue));
 }
 
-/* Buttons: pebbles that squash when pressed. */
+/* Buttons. */
 .kitchen-btn {
   border-radius: 999px;
-  box-shadow:
-    0 4px 0 var(--clay-primary-ledge),
-    inset 2px 3px 3px rgb(255 255 255 / 0.3),
-    inset -2px -3px 4px rgb(0 0 0 / 0.12);
-  transition:
-    transform 100ms ease,
-    box-shadow 100ms ease;
+  transition: transform 100ms ease;
 }
-
 .kitchen-btn:active {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 var(--clay-primary-ledge),
-    inset 2px 3px 3px rgb(255 255 255 / 0.3),
-    inset -2px -3px 4px rgb(0 0 0 / 0.12);
+  transform: scale(0.97);
 }
-
-.kitchen-btn-plain,
+.kitchen-btn-plain {
+  border: 1.5px solid var(--chalk);
+}
 .kitchen-pebble {
-  box-shadow:
-    0 3px 0 var(--clay-ledge),
-    inset 2px 2px 3px var(--clay-light),
-    inset -2px -2px 3px var(--clay-shade);
-  transition:
-    transform 100ms ease,
-    box-shadow 100ms ease;
+  border: 1.5px solid rgb(244 241 232 / 0.4);
+  transition: transform 100ms ease;
 }
-
-.kitchen-btn-plain:active,
 .kitchen-pebble:active {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 var(--clay-ledge),
-    inset 2px 2px 3px var(--clay-light),
-    inset -2px -2px 3px var(--clay-shade);
+  transform: scale(0.94);
 }
-
-.kitchen-btn-green {
-  box-shadow:
-    0 4px 0 var(--clay-positive-ledge),
-    inset 2px 3px 3px rgb(255 255 255 / 0.3),
-    inset -2px -3px 4px rgb(0 0 0 / 0.12);
-}
-
 .kitchen-pebble[aria-pressed="true"],
 .kitchen-pebble-on {
-  box-shadow:
-    0 3px 0 var(--clay-primary-ledge),
-    inset 2px 2px 3px rgb(255 255 255 / 0.3),
-    inset -2px -2px 3px rgb(0 0 0 / 0.12);
+  border-color: var(--primary);
 }
 
-/* Text fields: pressed into the clay. */
+/* Text fields: a darker patch of the board. */
 .kitchen-field {
-  background: var(--clay-dent);
-  box-shadow:
-    inset 3px 4px 6px var(--clay-shade),
-    inset -2px -2px 4px var(--clay-light);
+  background: rgb(0 0 0 / 0.22);
+  border: 1.5px solid var(--chalk-faint);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kitchen-blob,
   .kitchen-btn,
-  .kitchen-btn-plain,
   .kitchen-pebble {
     transition: none;
-  }
-  .kitchen-blob-lift:hover {
-    transform: none;
   }
 }

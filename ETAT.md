@@ -92,7 +92,7 @@
 - ⚠️ Rendu pas encore validé à l'écran.
 
 ### Repas — `/repas`
-- **Ambiance « cuisine » pâte à modeler** (20/12/2026, à valider à l'écran) : palette crème / terre cuite, police arrondie, plats en boules de pâte colorées, boutons galets, liseré vichy ; clair et sombre ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
+- **Ambiance « ardoise de bistrot »** (20/12/2026, à valider sur l'iPhone) : tableau noir, cadres à la craie colorés par plat, titres manuscrits (Caveat), toujours sombre ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
 - Semaine (`?semaine=AAAA-Wss`) : sur iPhone, bande des 7 jours (point orange = repas proposés) + le jour choisi (aujourd'hui par défaut), cartes Midi / Soir avec « Autre plat » / « Valider », « Valider la journée » ; sur ordinateur, les 7 jours côte à côte.
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
@@ -180,4 +180,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 21 | `f68309f` | Import des relevés Revolut (CSV) : aperçu, rapprochement avec les saisies, catégories proposées, virements internes, import annulable (`finances_import_batch.source`) |
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
-| 23 | — | Repas : ambiance « cuisine » pâte à modeler (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`), sans migration |
+| 23 | — | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |

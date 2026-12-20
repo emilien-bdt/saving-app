@@ -179,7 +179,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
           Dehors
         </span>
       ) : null}
-      <span className={`block pr-5 ${large ? "text-xl leading-tight font-semibold" : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
+      <span className={`block pr-5 ${large ? look.mealTitleLarge : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
       {sidesLine(meal) ? <span className="mt-1 block text-[15px] text-muted-foreground">{sidesLine(meal)}</span> : null}
       {meal.note ? <span className="mt-0.5 block truncate text-[15px] text-muted-foreground">{meal.note}</span> : null}
     </>
