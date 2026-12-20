@@ -1,0 +1,2 @@
+caveat-600.woff2 — Caveat (latin subset), Copyright 2014 The Caveat Project Authors
+(https://github.com/googlefonts/caveat), SIL Open Font License 1.1 (https://openfontlicense.org).

@@ -234,7 +234,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
           Dehors
         </span>
       ) : null}
-      <span className={`block pr-5 ${large ? "text-xl leading-tight font-semibold" : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
+      <span className={`block pr-5 ${large ? look.mealTitleLarge : `${look.mealTitle} line-clamp-3`}`}>{mealTitle(meal)}</span>
       {sidesLine(meal) ? <span className="mt-1 block text-[15px] text-muted-foreground">{sidesLine(meal)}</span> : null}
       {meal.note ? <span className="mt-0.5 block truncate text-[15px] text-muted-foreground">{meal.note}</span> : null}
     </>
@@ -343,7 +343,7 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
             return (
               <div
                 style={hueStyle(meal)}
-                className={`relative overflow-hidden rounded-2xl bg-card p-4 transition-shadow ${meal.kind === "OUT" ? "text-muted-foreground" : ""} ${isOver || moved === key ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
+                className={`${look.mealCard} ${meal.kind === "OUT" ? look.out : validated ? "" : look.proposed} ${isOver || moved === key ? look.over : ""} ${drag?.from === key ? look.dragging : ""}`}
               >
                 {meal.photoUrl ? (
                   <button type="button" onClick={() => setEditing({ key, meal })} className="-mx-4 -mt-4 mb-3 block w-[calc(100%+2rem)]" aria-label={`Modifier « ${mealTitle(meal)} »`}>

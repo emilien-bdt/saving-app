@@ -96,6 +96,7 @@
 - ⚠️ À valider sur l'iPhone (gestes balayer et glisser testés seulement au simulateur) ; ordre des listes : pas encore de glisser-déposer (ordre de création, rangement par dossier).
 
 ### Repas — `/repas`
+- **Ambiance « ardoise de bistrot »** (20/12/2026, à valider sur l'iPhone) : cadres tracés à la main colorés par plat, titres manuscrits (Caveat) ; sombre = tableau noir et craie, clair = papier crème et encre ardoise (suit l'appareil) ; propre à Repas (`components/kitchen.css` + `look.ts`), structure iOS inchangée. Corrigé au passage : la page Courses débordait en largeur sur iPhone.
 - Semaine (`?semaine=AAAA-Wss`) : sur iPhone, bande des 7 jours (point orange = repas proposés) + le jour choisi (aujourd'hui par défaut), cartes Midi / Soir avec « Autre plat » / « Valider », « Valider la journée » ; sur ordinateur, les 7 jours côte à côte.
 - Case : plat, reste (↺, pré-rempli avec le repas précédent) ou absent / dehors ; note facultative.
 - **Générer / Regénérer** : remplit les cases vides ou proposées depuis l'historique ; ↻ sur une case pour un autre plat ; cadenas = validé, jamais touché ; « Tout valider ».
@@ -194,3 +195,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 24 | `07f774f` | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |
 | 25 | `da453fb` | Repas : courses sous la semaine sur la même page (repliables sur iPhone), onglet Courses retiré, `/repas/courses` redirigé |
 | 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
+| 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
