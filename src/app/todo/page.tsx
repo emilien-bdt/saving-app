@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { TodoPage } from "@/modules/todo/components/todo-page";
+import { TodoViewPage } from "@/modules/todo/components/view-page";
 
 export const metadata: Metadata = { title: "To do – Save" };
 
+/** Phone: the lists; computer: lists + Ma journée. */
 export default function Page({ searchParams }: PageProps<"/todo">) {
-  return <TodoPage searchParams={searchParams} />;
+  return <TodoViewPage view={{ kind: "smart", id: "my-day" }} searchParams={searchParams} />;
 }

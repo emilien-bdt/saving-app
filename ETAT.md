@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étape 23a To do façon Microsoft To Do : migration et logique).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 20/12/2026, étapes 23a-23d To do façon Microsoft To Do).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -11,7 +11,7 @@
 | Environnement | **En ligne** : https://save.emilienbourdet.fr (VPS OVH, compose principal de `/Serveur OVH - minecraft`, dossier `save` = clone git) ; mise à jour = `git pull` + `docker compose up -d --build save-migrate save-app` (voir `deploy/README.md`). Local (`npm run dev`) = tests uniquement. |
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
-| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a migration additive + logique faite (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée) ; écrans à venir. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
+| Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23d faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée) ; reste 23e rappels en notifications. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
 | Tests | 290 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
@@ -34,7 +34,7 @@
 
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
-- To do : **Tâches · Listes**, bouton **+ Tâche** sur toutes les pages.
+- To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
 - Repas : **Semaine · Courses · Plats** + ⚙︎ Paramètres, bouton **+ Repas**.
 
 ### Piloter — `/finances` (lecture seule)
@@ -82,14 +82,15 @@
 - Lien vers l'import d'un relevé bancaire.
 - Catégories (**lecture seule** pour l'instant), déconnexion.
 
-### To do — `/todo`
-- Tâches à faire groupées : En retard, Aujourd'hui, Demain, Cette semaine, Plus tard, Sans date ; prioritaires en tête.
-- Filtre par liste (Toutes, chaque liste, Sans liste).
-- Cocher d'un geste ; toucher une tâche pour la modifier ou la supprimer.
-- **Terminées** repliables (30 plus récentes), « Effacer les terminées ».
-- Saisie « + » : titre, Aujourd'hui / Demain / Sans date / date, Prioritaire, liste, note ; « Ajouter et continuer ».
-- **Listes** (`/todo/listes`) : ajouter, renommer, couleur, ordre ↑↓, supprimer (les tâches restent, sans liste).
-- ⚠️ Rendu pas encore validé à l'écran.
+### To do — `/todo` (façon Microsoft To Do, étapes 23a-23d)
+- **iPhone** : `/todo` = les listes (recherche, listes intelligentes, dossiers, mes listes, « Nouvelle liste ») ; une liste s'ouvre en plein écran avec « ‹ Listes » ; bouton **Ajouter une tâche** en bas (fenêtre qui monte, plusieurs tâches à la suite) ; toucher une tâche ouvre son détail en fenêtre ; **balayer** à droite = Ma journée, à gauche = Supprimer.
+- **Ordinateur** : 3 colonnes (listes à gauche, tâches, détail à droite) ; barre « Ajouter une tâche » en haut de la liste.
+- **Listes intelligentes** : Ma journée (date du jour, suggestions 💡), Important, Planifié (En retard / Aujourd'hui / Demain / Cette semaine / Plus tard), Attribuées à moi (si foyer à plusieurs), Toutes, Terminées, Tâches (sans liste). Adresses : `/todo/ma-journee`, `/important`, `/planifie`, `/attribuees`, `/toutes`, `/terminees`, `/taches`, `/todo/liste/<id>`, `/todo/recherche?q=`, détail `?tache=<id>`.
+- **Ajout rapide** : titre + Échéance, Rappel, Répéter, ⭐ ; la liste ouverte donne le reste (Ma journée, Important, Planifié = aujourd'hui…).
+- **Détail** (chaque changement enregistré aussitôt) : titre, ⭐, étapes (cocher, renommer, promouvoir en tâche, supprimer), Ma journée, rappel (plus tard, demain 9 h, semaine prochaine, au choix), échéance, répéter (jour, jours ouvrés, semaine, mois, an, personnalisé : tous les N + jours de la semaine), liste, attribuée à (listes partagées), note, créée / terminée le, supprimer.
+- **Listes** : emoji, couleur, partage foyer, dossier ; **dossiers** repliables (personnels) ; tri par liste (personnalisé, importance, échéance, alphabétique, création, inverser) ; **glisser-déposer** par la poignée ⋮⋮ en ordre personnalisé ; Terminées repliables + « Effacer les terminées ».
+- Accueil : widget = Ma journée + en retard / du jour.
+- ⚠️ À valider sur l'iPhone (gestes balayer et glisser testés seulement au simulateur) ; ordre des listes : pas encore de glisser-déposer (ordre de création, rangement par dossier).
 
 ### Repas — `/repas`
 - Semaine (`?semaine=AAAA-Wss`) : sur iPhone, bande des 7 jours (point orange = repas proposés) + le jour choisi (aujourd'hui par défaut), cartes Midi / Soir avec « Autre plat » / « Valider », « Valider la journée » ; sur ordinateur, les 7 jours côte à côte.
@@ -120,9 +121,7 @@ D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), geste
 
 ### Chantier To do façon Microsoft To Do (validé le 20/12/2026)
 - ~~23a. Migration additive + logique~~ : Ma journée, Important, Planifié, Attribuées à moi, Tâches, Toutes, Terminées (`domain/views.ts`), suggestions de Ma journée, tri (5 critères + inverser), répétitions (`domain/repeat.ts`).
-- 23b. Navigation et écrans des listes (iPhone : liste des listes puis une liste ; ordinateur : 3 colonnes).
-- 23c. Détail d'une tâche : étapes, Ma journée, échéance, rappel, répétition, note, liste.
-- 23d. Dossiers de listes, glisser-déposer, recherche, attribution à un membre du foyer.
+- ~~23b-d. Écrans~~ : navigation (iPhone : écran des listes ; ordinateur : 3 colonnes), détail d'une tâche, dossiers, glisser-déposer, balayer, recherche, attribution.
 - 23e. Rappels en notifications (Web Push, PWA iOS 16.4+).
 
 ### Ensuite
@@ -187,3 +186,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 22 | `a4dbad2` | Import des relevés BoursoBank (CSV « ; »), module `import/bank` commun, date « à partir du », lignes avant l'ouverture du compte ignorées |
 | 22 bis | `3677318` | Import : « Reprendre l'historique » (ouverture du compte avancée, solde initial calé sur le solde de la banque) |
 | 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
+| 23b-d | _à venir_ | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |

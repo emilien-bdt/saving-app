@@ -1,6 +1,5 @@
--- To do façon Microsoft To Do : Ma journée, étapes, rappels, répétitions, dossiers de listes, tri, attribution.
+-- To do façon Microsoft To Do : Ma journée (personnelle), étapes, rappels, répétitions, dossiers de listes, tri, attribution.
 -- Purely additive: no existing row is changed except the new sortOrder column, filled to keep today's order.
-
 -- CreateEnum
 CREATE TYPE "TodoRepeatUnit" AS ENUM ('DAY', 'WEEK', 'MONTH', 'YEAR');
 
@@ -15,7 +14,6 @@ ADD COLUMN     "sortReversed" BOOLEAN NOT NULL DEFAULT false;
 
 -- AlterTable
 ALTER TABLE "todo_task" ADD COLUMN     "assigneeId" TEXT,
-ADD COLUMN     "myDayDate" DATE,
 ADD COLUMN     "reminderAt" TIMESTAMP(3),
 ADD COLUMN     "reminderSentAt" TIMESTAMP(3),
 ADD COLUMN     "repeatInterval" INTEGER NOT NULL DEFAULT 1,
@@ -47,11 +45,24 @@ CREATE TABLE "todo_step" (
     CONSTRAINT "todo_step_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "todo_my_day" (
+    "taskId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "day" DATE NOT NULL,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "todo_my_day_pkey" PRIMARY KEY ("taskId","userId")
+);
+
 -- CreateIndex
 CREATE INDEX "todo_list_group_userId_idx" ON "todo_list_group"("userId");
 
 -- CreateIndex
 CREATE INDEX "todo_step_taskId_idx" ON "todo_step"("taskId");
+
+-- CreateIndex
+CREATE INDEX "todo_my_day_userId_day_idx" ON "todo_my_day"("userId", "day");
 
 -- CreateIndex
 CREATE INDEX "todo_list_groupId_idx" ON "todo_list"("groupId");
@@ -74,6 +85,11 @@ ALTER TABLE "todo_task" ADD CONSTRAINT "todo_task_assigneeId_fkey" FOREIGN KEY (
 -- AddForeignKey
 ALTER TABLE "todo_step" ADD CONSTRAINT "todo_step_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "todo_task"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- AddForeignKey
+ALTER TABLE "todo_my_day" ADD CONSTRAINT "todo_my_day_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "todo_task"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "todo_my_day" ADD CONSTRAINT "todo_my_day_userId_fkey" FOREIGN KEY ("userId") REFERENCES "account_user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Keep today's display order as the initial manual order (important first, then due date, then oldest).
 UPDATE "todo_task" AS t SET "sortOrder" = o.rank

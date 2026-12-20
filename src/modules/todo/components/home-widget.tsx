@@ -5,20 +5,23 @@ import { ios } from "@/shared/ui/ios";
 import { getLists } from "../data/lists";
 import { getOpenTasks } from "../data/tasks";
 import { focusTasks, summarizeTasks } from "../domain/tasks";
-import { TaskRow } from "./task-row";
+import { WidgetTasks } from "./widget-tasks";
 
-/** Home widget: overdue + today's tasks (tickable), and what is coming within 7 days. */
+/** Home widget: Ma journée + overdue and today's tasks (tickable), and what is coming within 7 days. */
 export async function TodoHomeWidget(): Promise<ReactNode> {
   const today = todayIso();
   const [tasks, lists] = await Promise.all([getOpenTasks(), getLists()]);
   const summary = summarizeTasks(tasks, today);
-  const focus = focusTasks(tasks, today);
-  const hidden = summary.overdue + summary.today - focus.length;
-  const listById = new Map(lists.map((list) => [list.id, list]));
+  const myDay = tasks.filter((task) => task.myDayIso === today);
+  const urgent = focusTasks(tasks, today, 20).filter((task) => task.myDayIso !== today);
+  const all = [...myDay, ...urgent];
+  const focus = all.slice(0, 6);
+  const hidden = all.length - focus.length;
 
   const counts = [
     summary.overdue > 0 ? { text: `${summary.overdue} en retard`, tone: "text-destructive" } : null,
-    { text: `${summary.today} aujourd'hui`, tone: "" },
+    { text: `${myDay.length} dans Ma journée`, tone: "" },
+    { text: `${summary.today} pour aujourd'hui`, tone: "" },
     { text: `${summary.nextSevenDays} dans les 7 jours`, tone: "" },
   ].filter((count) => count !== null);
 
@@ -34,15 +37,11 @@ export async function TodoHomeWidget(): Promise<ReactNode> {
       {focus.length === 0 ? (
         <p className="py-3 text-[15px] text-muted-foreground">Rien d&apos;urgent pour aujourd&apos;hui.</p>
       ) : (
-        <ul className="-mx-2 mt-1 divide-y divide-border">
-          {focus.map((task) => (
-            <TaskRow key={task.id} task={task} today={today} list={task.listId ? listById.get(task.listId) : undefined} />
-          ))}
-        </ul>
+        <WidgetTasks tasks={focus} lists={lists} today={today} />
       )}
       {hidden > 0 ? (
-        <Link href="/todo" className="mt-1 block text-[15px] text-primary">
-          {hidden} autre{hidden > 1 ? "s" : ""} pour aujourd&apos;hui
+        <Link href="/todo/ma-journee" className="mt-1 block text-[15px] text-primary">
+          {hidden} autre{hidden > 1 ? "s" : ""} à voir
         </Link>
       ) : null}
     </div>

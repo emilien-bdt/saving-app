@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { ListsPage } from "@/modules/todo/components/lists-page";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Listes – To do – Save" };
-
+/** Old address (before 20/12/2026): lists are now in the To do sidebar. */
 export default function Page() {
-  return <ListsPage />;
+  redirect("/todo");
 }

@@ -51,7 +51,8 @@ export function compareTasks(a: TaskLike, b: TaskLike): number {
   return a.createdAtIso < b.createdAtIso ? -1 : a.createdAtIso > b.createdAtIso ? 1 : a.id.localeCompare(b.id);
 }
 
-export type TaskGroup<T> = { id: TaskGroupId; label: string; tasks: T[] };
+/** "all" = a single, untitled group (lists sorted by the person). */
+export type TaskGroup<T> = { id: TaskGroupId | "all"; label: string; tasks: T[] };
 
 /** Open tasks in display order, empty groups left out. */
 export function groupOpenTasks<T extends TaskLike>(tasks: readonly T[], todayIso: string): TaskGroup<T>[] {

@@ -83,8 +83,6 @@ model TodoTask {
   list           TodoList?       @relation(fields: [listId], references: [id], onDelete: SetNull)
   /// null = to do; set = done (date and time it was ticked).
   completedAt    DateTime?
-  /// In "Ma journée" on that day only (the list empties itself each morning).
-  myDayDate      DateTime?       @db.Date
   /// Reminder (date and time); reminderSentAt = notification already sent.
   reminderAt     DateTime?
   reminderSentAt DateTime?
@@ -101,6 +99,7 @@ model TodoTask {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   steps          TodoStep[]
+  myDay          TodoMyDay[]
 
   @@index([completedAt, dueDate])
   @@index([listId])
@@ -122,4 +121,20 @@ model TodoStep {
 
   @@index([taskId])
   @@map("todo_step")
+}
+
+/// "Ma journée" is personal: a shared task can be in one member's day and not another's.
+/// Counts only on `day` (the list empties itself each morning); older rows feed the suggestions.
+model TodoMyDay {
+  taskId    String
+  task      TodoTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  /// Order inside "Ma journée" (smaller first).
+  sortOrder Int      @default(0)
+
+  @@id([taskId, userId])
+  @@index([userId, day])
+  @@map("todo_my_day")
 }

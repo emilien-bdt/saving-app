@@ -48,6 +48,7 @@ model User {
   todoTasks           TodoTask[]      @relation("TodoTaskCreator")
   todoAssignedTasks   TodoTask[]      @relation("TodoAssignee")
   todoListGroups      TodoListGroup[]
+  todoMyDay           TodoMyDay[]
 
   @@index([householdId])
   @@map("account_user")
