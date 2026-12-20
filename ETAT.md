@@ -190,4 +190,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 23a | `233287a` | To do façon Microsoft To Do : migration additive (étapes, Ma journée, rappels, répétitions, dossiers, tri, attribution) + logique testée |
 | 23b-d | `4f6c994` | To do : écrans façon Microsoft To Do (listes intelligentes, détail, étapes, répétitions, dossiers, tri, glisser-déposer, balayer, recherche, attribution) |
 | 23e | `3726ba1` | To do : rappels en notifications (Web Push sans dépendance, service worker, envoi chaque minute) |
-| 24 | — | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |
+| 24 | `07f774f` | To do : style Post-it (feuille `postit.css`, police Kalam, clair / sombre) |
