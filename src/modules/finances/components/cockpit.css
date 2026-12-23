@@ -1,0 +1,188 @@
+/*
+ * « Cockpit » look of the Finances module (décision du 23/12/2026).
+ *
+ * Global stylesheet imported by finances-shell.tsx. Nothing leaks to the other modules:
+ * every rule depends on the [data-cockpit] marker rendered by FinancesShell, read from
+ * the root with :has() so that sheets (rendered in a portal on <body>), the tab bar and
+ * the page background follow too (same principle as kitchen.css in Repas).
+ *
+ * 1. Palette: the theme variables of globals.css are replaced, so every token-based
+ *    class (bg-card, text-primary…) follows. Light = brushed aluminium with a green
+ *    needle; dark = night instruments with a lime needle. Follows the device setting.
+ * 2. Type: Space Grotesk for text, JetBrains Mono for every amount (.tabular-nums),
+ *    both self-hosted (public/fonts, OFL).
+ * 3. Instrument shapes: classes prefixed with "cockpit-", used through components/look.ts.
+ */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+/* ---------- 1. Palette ---------- */
+
+:root:has([data-cockpit]) {
+  --background: #e9ecef;
+  --foreground: #0e1418;
+  --card: #fbfcfd;
+  --card-foreground: #0e1418;
+  --popover: #ffffff;
+  --popover-foreground: #0e1418;
+  --primary: #0a7d5d;
+  --primary-foreground: #ffffff;
+  --secondary: #dfe4e8;
+  --secondary-foreground: #0e1418;
+  --muted: #dfe4e8;
+  --muted-foreground: #58646e;
+  --accent: #dfe4e8;
+  --accent-foreground: #0e1418;
+  --destructive: #c4302b;
+  --positive: #0a7d5d;
+  --warning: #a86200;
+  --border: #d5dade;
+  --input: #c3cad0;
+  --ring: #0a7d5d;
+  --bar: rgb(233 236 239 / 0.9);
+  --radius: 0.7rem;
+
+  --cockpit-track: #dfe4e8;
+  --cockpit-text: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --cockpit-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has([data-cockpit]) {
+    --background: #0a0d10;
+    --foreground: #e9f0f3;
+    --card: #12171c;
+    --card-foreground: #e9f0f3;
+    --popover: #182028;
+    --popover-foreground: #e9f0f3;
+    --primary: #b8f34a;
+    --primary-foreground: #0a0d10;
+    --secondary: #1e262d;
+    --secondary-foreground: #e9f0f3;
+    --muted: #1e262d;
+    --muted-foreground: #8b99a4;
+    --accent: #1e262d;
+    --accent-foreground: #e9f0f3;
+    --destructive: #ff7a70;
+    --positive: #b8f34a;
+    --warning: #ffb648;
+    --border: #222a31;
+    --input: #36414b;
+    --ring: #b8f34a;
+    --bar: rgb(10 13 16 / 0.9);
+
+    --cockpit-track: #1e262d;
+  }
+}
+
+/* ---------- 2. Type ---------- */
+
+:root:has([data-cockpit]) body {
+  font-family: var(--cockpit-text);
+}
+/* Every amount of the module is already marked tabular-nums: instrument digits. */
+:root:has([data-cockpit]) .tabular-nums,
+.cockpit-num {
+  font-family: var(--cockpit-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+:root:has([data-cockpit]) :is(input, select, textarea, button):not(.cockpit-key) {
+  font-family: inherit;
+}
+
+/* ---------- 3. Instrument shapes ---------- */
+
+/* Any card of the module (rounded-2xl + bg-card) gets the thin instrument bezel. */
+:root:has([data-cockpit]) main .rounded-2xl.bg-card,
+.cockpit-panel {
+  border: 1px solid var(--border);
+}
+
+/* Small uppercase caption of an instrument ("TOTAL", "OÙ PART L'ARGENT"). */
+.cockpit-caption {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Account cards: a row that snaps on a phone, a column on a computer. */
+.cockpit-rail {
+  display: flex;
+  gap: 0.625rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cockpit-rail::-webkit-scrollbar {
+  display: none;
+}
+.cockpit-rail > * {
+  scroll-snap-align: start;
+}
+
+/* Swipe to clear: the action revealed under the row. */
+.cockpit-swipe {
+  position: relative;
+  overflow: hidden;
+  background: var(--primary);
+}
+.cockpit-swipe-row {
+  position: relative;
+  background: var(--card);
+  touch-action: pan-y;
+  will-change: transform;
+}
+.cockpit-swipe-row[data-settling] {
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * Keypad of the quick entry sheet: stuck to the bottom of the sheet, over its bottom
+ * padding (the sheet's content must not show under the keys).
+ */
+.cockpit-keypad {
+  --sheet-pad: max(1.25rem, env(safe-area-inset-bottom));
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-pad));
+  margin-bottom: calc(-1 * var(--sheet-pad));
+  padding-bottom: var(--sheet-pad);
+  background: var(--card);
+}
+.cockpit-key {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  background: var(--muted);
+  font-family: var(--cockpit-num, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 1.25rem;
+  font-weight: 500;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.cockpit-key-text {
+  font-family: var(--cockpit-text, inherit);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.cockpit-key:active {
+  opacity: 0.6;
+}
