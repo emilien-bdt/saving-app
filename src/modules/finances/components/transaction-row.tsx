@@ -67,7 +67,7 @@ function StoredRow({ transaction, account, toAccount, category, showAccount, sho
   const kind = isTransfer
     ? transaction.label.includes("→")
       ? "Virement interne"
-      : `${account?.displayName ?? "?"} → ${toAccount?.displayName ?? "?"}`
+      : `${account?.name ?? "?"} → ${toAccount?.name ?? "?"}`
     : (category?.name.split(",")[0] ?? "");
   const details = [
     kind,

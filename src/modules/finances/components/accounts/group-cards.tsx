@@ -72,7 +72,7 @@ function GroupCard({ line, dashboard, filters, hrefs }: Props & { line: AccountG
         )}
       </p>
       {detailed ? (
-        <ul className="relative mt-2 space-y-0.5 border-t pt-1.5">
+        <ul className="relative mt-2 hidden space-y-0.5 border-t pt-1.5 lg:block">
           {line.accounts.map((account) => (
             <li key={account.id}>
               <Link
@@ -94,14 +94,39 @@ function GroupCard({ line, dashboard, filters, hrefs }: Props & { line: AccountG
   );
 }
 
-/** Courant / Épargne / Pockets as instrument cards: a row to swipe on a phone, a column on a computer. */
+/**
+ * Courant / Épargne / Pockets as instrument cards: a row to swipe on a phone, a column on a computer.
+ * On a phone the cards keep one height: the accounts of the chosen block come under the row.
+ */
 export function GroupCards(props: Props) {
+  const { dashboard, filters, hrefs } = props;
+  const selected = dashboard.groups.find((line) => isGroupSelected(line, filters));
+  const accounts = selected && (selected.accounts.length > 1 || selected.group === "POCKETS") ? selected.accounts : [];
   return (
-    <ul className="cockpit-rail -mx-4 items-start px-4 py-1 lg:mx-0 lg:flex-col lg:items-stretch lg:overflow-visible lg:px-0" aria-label="Comptes">
-      {props.dashboard.groups.map((line) => (
-        <GroupCard key={line.group} line={line} {...props} />
-      ))}
-    </ul>
+    <>
+      <ul className="cockpit-rail -mx-4 px-4 py-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0" aria-label="Comptes">
+        {dashboard.groups.map((line) => (
+          <GroupCard key={line.group} line={line} {...props} />
+        ))}
+      </ul>
+      {accounts.length > 0 ? (
+        <ul className="cockpit-rail -mx-4 mt-1.5 px-4 py-0.5 lg:hidden" aria-label={`Comptes : ${ACCOUNT_GROUP_LABELS[selected?.group ?? "CHECKING"]}`}>
+          {accounts.map((account) => (
+            <li key={account.id} className="shrink-0">
+              <Link
+                href={hrefs.account(account.id)}
+                scroll={false}
+                aria-current={filters.accountId === account.id ? "true" : undefined}
+                className="flex h-11 items-center gap-2 rounded-xl border bg-card px-3 text-[13px] aria-[current=true]:ring-2 aria-[current=true]:ring-primary"
+              >
+                <span className="font-medium">{account.name}</span>
+                <span className="font-bold tabular-nums">{formatCents(account.balance.clearedCents)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
