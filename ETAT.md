@@ -12,8 +12,8 @@
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
-| Tests | TESTS_COUNT tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.2** (24/12/2026, `package.json`) : rassemble les PR 6 (Finances Portefeuille + saisie rapide) et 7 (Accueil porte de frigo) ; nouveautés dans `src/modules/hub/whats-new.ts` (mot aimanté sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages). 1.1 (21/12/2026) : PR 1 à 4 |
+| Tests | 328 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -209,3 +209,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
 | 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |
 | 28 | — | Accueil « porte de frigo » (`src/modules/hub/fridge.css`, objets du registre, courses cochables, « + » commun `quickAdds`), barre de navigation harmonisée, sans migration |
+| 1.2 | — | **Version 1.2** : fusion des PR 6 et 7, fenêtre « Dépense » de l'Accueil au style Cockpit, nouveautés 1.2, « Il y a 3 j » ne se coupe plus avant le « j » sur les post-it |

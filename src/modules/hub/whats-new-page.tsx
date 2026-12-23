@@ -28,7 +28,7 @@ export async function WhatsNewPage() {
                 const Icon = app?.icon ?? Sparkles;
                 return (
                   <li key={note.title} className="flex gap-3 px-4 py-3">
-                    <span className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-white ${app?.tileClass ?? "bg-primary"} [&_svg]:size-4`}>
+                    <span className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md ${app ? `text-white ${app.tileClass}` : "bg-primary text-primary-foreground"} [&_svg]:size-4`}>
                       <Icon aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">

@@ -8,7 +8,13 @@ import { TransactionEditor } from "./transaction-editor";
 export function HomeTransactionForm({ options }: { options: TransactionFormOptions }) {
   return (
     <QuickAddForm id="depense">
-      {(close) => <TransactionEditor transaction={null} options={options} defaultDate={todayIso()} onClose={close} />}
+      {(close) => (
+        <>
+          {/* Marker read by cockpit.css: Cockpit palette while this sheet is open. */}
+          <span data-cockpit hidden />
+          <TransactionEditor transaction={null} options={options} defaultDate={todayIso()} onClose={close} />
+        </>
+      )}
     </QuickAddForm>
   );
 }

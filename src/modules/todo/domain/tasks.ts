@@ -77,7 +77,7 @@ export function dueLabel(dueIso: string, todayIso: string): { label: string; ton
   if (days === 0) return { label: "Aujourd'hui", tone: "today" };
   if (days === 1) return { label: "Demain", tone: "soon" };
   if (days === -1) return { label: "Hier", tone: "overdue" };
-  if (days < 0) return { label: `Il y a ${-days} j`, tone: "overdue" };
+  if (days < 0) return { label: `Il y a ${-days}\u00a0j`, tone: "overdue" };
   const [year, month, day] = dueIso.split("-");
   if (days <= 6) {
     const weekday = WEEKDAYS[new Date(`${dueIso}T00:00:00Z`).getUTCDay()] ?? "";

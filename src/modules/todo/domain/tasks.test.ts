@@ -76,7 +76,7 @@ describe("dueLabel", () => {
     ["2026-11-23", "Aujourd'hui", "today"],
     ["2026-11-24", "Demain", "soon"],
     ["2026-11-22", "Hier", "overdue"],
-    ["2026-11-20", "Il y a 3 j", "overdue"],
+    ["2026-11-20", "Il y a 3\u00a0j", "overdue"],
     ["2026-11-27", "Vendredi", "soon"],
     ["2026-11-29", "Dimanche", "soon"],
     ["2026-11-30", "30/11", "normal"],
