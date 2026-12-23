@@ -1,3 +1,4 @@
+import { lastDayOfMonth } from "../../domain/period";
 import { FileUp } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -149,6 +150,9 @@ export async function AccountsPage({ searchParams }: Props) {
             options={options}
             defaultDate={defaultDate}
             clearing={filters.status === null}
+            month={{ param: monthParam, lastDay: lastDayOfMonth(month) }}
+            everyDay={!filters.group && !filters.accountId && !filters.categoryId && !filters.status && !filters.query}
+            quickAccountId={filters.accountId ?? options.defaultAccountId}
           />
         </section>
 

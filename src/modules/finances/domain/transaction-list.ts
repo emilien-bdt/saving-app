@@ -47,6 +47,32 @@ export function groupByDay<T extends ListTransaction>(items: readonly T[]): DayG
   return groups;
 }
 
+/**
+ * Journal of a month with a heading for every day, so that an entry can be added on any of them:
+ * the days without operation come as empty groups. Days after today are only added for a month
+ * that has not started (planning); today's month stops at today, unless an operation is planned later.
+ */
+export function withEmptyDays<T extends ListTransaction>(
+  groups: readonly DayGroup<T>[],
+  /** "AAAA-MM" */
+  monthParam: string,
+  lastDay: number,
+  todayIso: string,
+): DayGroup<T>[] {
+  const known = new Map(groups.filter((group) => group.dateIso !== null).map((group) => [group.dateIso, group]));
+  const futureMonth = monthParam > todayIso.slice(0, 7);
+  const days: DayGroup<T>[] = [];
+  for (let day = lastDay; day >= 1; day--) {
+    const dateIso = `${monthParam}-${String(day).padStart(2, "0")}`;
+    const group = known.get(dateIso);
+    if (group) days.push(group);
+    else if (futureMonth || dateIso <= todayIso) days.push({ key: dateIso, dateIso, items: [], netCents: 0 });
+  }
+  // Groups of another month (never expected) and « Plusieurs jours » keep their place at the end.
+  const listed = new Set(days.map((group) => group.key));
+  return [...days, ...groups.filter((group) => !listed.has(group.key))];
+}
+
 export type LabelGroup<T extends ListTransaction> = {
   key: string;
   label: string;

@@ -88,9 +88,11 @@ export async function findTransactionReferences(id: string) {
   return db.transaction.findUnique({ where: { id, userId }, select: { accountId: true, toAccountId: true, categoryId: true } });
 }
 
-export async function createTransaction(data: TransactionData): Promise<void> {
+/** Returns the id of the new transaction. */
+export async function createTransaction(data: TransactionData): Promise<string> {
   const { userId } = await requireSession();
-  await db.transaction.create({ data: { ...data, userId } });
+  const { id } = await db.transaction.create({ data: { ...data, userId }, select: { id: true } });
+  return id;
 }
 
 export async function updateTransaction(id: string, data: TransactionData): Promise<void> {

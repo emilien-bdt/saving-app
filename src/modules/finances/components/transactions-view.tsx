@@ -1,12 +1,14 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { todayIso } from "@/shared/lib/today";
 import type { TransactionView } from "../domain/list-filters";
-import { clearingProgress, groupByDay, groupByLabel } from "../domain/transaction-list";
+import type { TransactionFormValues } from "../domain/transaction-form";
+import { clearingProgress, groupByDay, groupByLabel, withEmptyDays } from "../domain/transaction-list";
 import type { TransactionFormOptions, TransactionItem } from "../view-models";
 import { formatDayHeading, formatSignedCents, formatTransactionAmount } from "./format";
+import { QuickEntry } from "./quick-entry";
 import { TransactionEditor } from "./transaction-editor";
 import { TransactionRow } from "./transaction-row";
 
@@ -18,14 +20,23 @@ type Props = {
   defaultDate: string;
   /** « À pointer » block above the list (off when the list is already filtered by status). */
   clearing: boolean;
+  /** Displayed month: "AAAA-MM" and its number of days. */
+  month: { param: string; lastDay: number };
+  /** A heading for every day of the month, even without operation (off when the list is filtered). */
+  everyDay: boolean;
+  /** Account of the quick line (the one the journal is filtered on, else the default one). */
+  quickAccountId: string | null;
 };
 
-type EditorState = { key: number; transaction: TransactionItem | null };
+type EditorState = { key: number; transaction: TransactionItem | null; initialValues?: Partial<TransactionFormValues> };
 
-export function TransactionsView({ transactions, view, options, defaultDate, clearing }: Props) {
+export function TransactionsView({ transactions, view, options, defaultDate, clearing, month, everyDay, quickAccountId }: Props) {
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const open = (transaction: TransactionItem | null) =>
-    setEditor((previous) => ({ key: (previous?.key ?? 0) + 1, transaction }));
+  // Day whose quick line is open ("AAAA-MM-JJ").
+  const [quickDate, setQuickDate] = useState<string | null>(null);
+  const [quickDraft, setQuickDraft] = useState<TransactionFormValues | undefined>(undefined);
+  const open = (transaction: TransactionItem | null, initialValues?: Partial<TransactionFormValues>) =>
+    setEditor((previous) => ({ key: (previous?.key ?? 0) + 1, transaction, initialValues }));
 
   const accounts = useMemo(() => new Map(options.accounts.map((account) => [account.id, account])), [options.accounts]);
   const categories = useMemo(
@@ -36,6 +47,22 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
   const today = todayIso();
   const progress = useMemo(() => clearingProgress(transactions), [transactions]);
   const listed = clearing ? progress.rest : transactions;
+  const days = useMemo(() => {
+    const groups = groupByDay(listed);
+    return everyDay ? withEmptyDays(groups, month.param, month.lastDay, today) : groups;
+  }, [listed, everyDay, month.param, month.lastDay, today]);
+  const dayKeys = days.flatMap((group) => (group.dateIso ? [group.dateIso] : []));
+  const moveQuick = (step: -1 | 1, values: TransactionFormValues) => {
+    const next = quickDate ? dayKeys[dayKeys.indexOf(quickDate) + step] : undefined;
+    if (!next) return;
+    setQuickDraft(values);
+    setQuickDate(next);
+  };
+  const openQuick = (dateIso: string | null) => {
+    setQuickDraft(undefined);
+    setQuickDate(dateIso);
+  };
+  const detailed = view === "detailed";
 
   const row = (transaction: TransactionItem, showDate = false) => (
     <TransactionRow
@@ -52,7 +79,7 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
 
   return (
     <div className="space-y-4">
-      {transactions.length === 0 ? (
+      {transactions.length === 0 && !(everyDay && detailed) ? (
         <div className="rounded-2xl border border-dashed border-input p-8 text-center text-muted-foreground">
           <p>Aucune opération.</p>
           <button type="button" onClick={() => open(null)} className="mt-2 text-[15px] font-medium text-primary">
@@ -109,22 +136,77 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
         </section>
       ) : null}
 
-      {listed.length === 0 ? null : view === "detailed" ? (
-        <div className="space-y-4">
-          {groupByDay(listed).map((group) => (
-            <section key={group.key} aria-label={group.dateIso ? formatDayHeading(group.dateIso) : "Plusieurs jours"}>
-              <h3 className="cockpit-caption flex items-baseline justify-between gap-2 px-3 pb-1.5">
-                <span className="truncate">
-                  {group.dateIso ? formatDayHeading(group.dateIso) : "Plusieurs jours dans le mois"}
-                  {group.dateIso === today ? " · aujourd'hui" : ""}
+      {detailed ? (
+        <div className="space-y-3">
+          {days.map((group) => {
+            const { dateIso } = group;
+            const heading = dateIso ? formatDayHeading(dateIso) : "Plusieurs jours dans le mois";
+            const quick = dateIso !== null && quickDate === dateIso;
+            const toggle = (
+              <button
+                type="button"
+                aria-label={quick ? "Fermer la saisie rapide" : `Ajouter une opération le ${heading.toLowerCase()}`}
+                aria-expanded={quick}
+                onClick={() => openQuick(quick ? null : dateIso)}
+                className={`-my-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full active:opacity-60 ${quick ? "text-primary" : ""}`}
+              >
+                <span className={`inline-flex size-7 items-center justify-center rounded-full ${quick ? "bg-primary text-primary-foreground" : "bg-muted text-primary"}`}>
+                  {quick ? <X className="size-4" strokeWidth={2.5} aria-hidden /> : <Plus className="size-4" strokeWidth={2.5} aria-hidden />}
                 </span>
-                <span className="tabular-nums">{group.netCents !== 0 ? formatSignedCents(group.netCents) : null}</span>
-              </h3>
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card">{group.items.map((item) => row(item))}</ul>
-            </section>
-          ))}
+              </button>
+            );
+            // A day without operation: one thin line, the whole of it opens the quick line.
+            if (dateIso && group.items.length === 0 && !quick) {
+              return (
+                <button
+                  key={group.key}
+                  type="button"
+                  aria-label={`Ajouter une opération le ${heading.toLowerCase()}`}
+                  onClick={() => openQuick(dateIso)}
+                  className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-dashed border-input pr-1.5 pl-3 text-left text-[13px] text-muted-foreground active:bg-muted"
+                >
+                  <span className="truncate">
+                    {heading}
+                    {dateIso === today ? " · aujourd'hui" : ""}
+                  </span>
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
+                    <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+                  </span>
+                </button>
+              );
+            }
+            return (
+              <section key={group.key} aria-label={heading}>
+                <div className="flex items-center justify-between gap-2 pr-0.5 pb-1.5 pl-3">
+                  <h3 className="cockpit-caption min-w-0 flex-1 truncate" style={quick ? { color: "var(--primary)" } : undefined}>
+                    {heading}
+                    {dateIso === today ? " · aujourd'hui" : ""}
+                  </h3>
+                  <span className="cockpit-caption shrink-0 tabular-nums">{group.netCents !== 0 ? formatSignedCents(group.netCents) : null}</span>
+                  {dateIso ? toggle : null}
+                </div>
+                {quick && quickAccountId ? (
+                  <div className={group.items.length > 0 ? "mb-2" : ""}>
+                    <QuickEntry
+                      key={dateIso}
+                      dateIso={dateIso}
+                      options={options}
+                      accountId={quickAccountId}
+                      draft={quickDraft}
+                      onClose={() => openQuick(null)}
+                      onMore={(values) => open(null, values)}
+                      onMoveDay={moveQuick}
+                    />
+                  </div>
+                ) : null}
+                {group.items.length > 0 ? (
+                  <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card">{group.items.map((item) => row(item))}</ul>
+                ) : null}
+              </section>
+            );
+          })}
         </div>
-      ) : (
+      ) : listed.length === 0 ? null : (
         <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card">
           {groupByLabel(listed).map((group) => {
             const category = group.categoryId ? categories.get(group.categoryId) : undefined;
@@ -165,6 +247,7 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
           transaction={editor.transaction}
           options={options}
           defaultDate={defaultDate}
+          initialValues={editor.initialValues}
           onClose={() => setEditor(null)}
         />
       ) : null}

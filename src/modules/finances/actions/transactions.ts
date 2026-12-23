@@ -8,7 +8,8 @@ import { checkReferences } from "../domain/reference-check";
 import { TRANSACTION_STATUSES } from "../domain/types";
 import { type TransactionInput, transactionInputSchema } from "../schemas/transaction";
 
-export type ActionResult = { ok: true } | { ok: false; error: string; fieldErrors: Record<string, string> };
+/** `id`: the transaction just created (to offer « Annuler »). */
+export type ActionResult = { ok: true; id?: string } | { ok: false; error: string; fieldErrors: Record<string, string> };
 
 const revalidateFinances = () => revalidatePath("/finances", "layout");
 const idSchema = z.string().min(1).max(64);
@@ -47,10 +48,14 @@ export async function saveTransaction(id: string | null, input: TransactionInput
     return failure(issues[0]?.message ?? "Référence invalide", Object.fromEntries(issues.map((issue) => [issue.field, issue.message])));
   }
 
-  if (transactionId) await repository.updateTransaction(transactionId.data, data);
-  else await repository.createTransaction(data);
+  if (transactionId) {
+    await repository.updateTransaction(transactionId.data, data);
+    revalidateFinances();
+    return { ok: true };
+  }
+  const createdId = await repository.createTransaction(data);
   revalidateFinances();
-  return { ok: true };
+  return { ok: true, id: createdId };
 }
 
 export async function deleteTransaction(id: string): Promise<ActionResult> {

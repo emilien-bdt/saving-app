@@ -13,7 +13,7 @@
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
 | Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
-| Tests | 321 tests de logique (Vitest), lint et typecheck au vert |
+| Tests | 324 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -57,6 +57,12 @@
 - « Où part l'argent » : barres par catégorie avec un repère à la moyenne des 6 mois précédents ; clic → journal filtré.
 - Comptes en trois blocs (début du mois, évolution, prévu), évolution 12 mois, apports, virements internes, plus gros postes.
 - Intérêts journaliers inclus dans les soldes, la tendance et les apports.
+
+### Saisie rapide dans le journal
+- Un **« + » sur chaque jour** du journal (vue Détaillée) ; sans filtre, **tous les jours du mois** sont listés, ceux sans opération en ligne fine pointillée (jusqu'à aujourd'hui pour le mois en cours).
+- Ligne rapide : libellé (habitudes proposées dessous, un geste remplit type et catégorie), « − / + » dépense ou revenu, montant (clavier numérique du téléphone), catégorie, compte, **OK**. La ligne reste ouverte sur le jour pour enchaîner ; « Annuler » supprime la dernière ajoutée.
+- « Plus… » ouvre le formulaire complet avec ce qui est déjà saisi et la date du jour touché (virement, note, statut).
+- Ordinateur : tout au clavier (Entrée : montant puis ajouter, Échap : fermer, ↑ ↓ : changer de jour en gardant la saisie).
 
 ### Saisir — formulaire « + »
 - iPhone : **pavé numérique** dans la fenêtre (pas de clavier du téléphone pour le montant), « Ajouter » et « Ajouter et continuer » sur le pavé ; ordinateur : champ montant classique.

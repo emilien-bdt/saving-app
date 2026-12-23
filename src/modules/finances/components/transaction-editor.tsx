@@ -43,20 +43,22 @@ type Props = {
   options: TransactionFormOptions;
   defaultDate: string;
   onClose: () => void;
+  /** New entry started elsewhere (quick line of the journal): what was already typed or chosen. */
+  initialValues?: Partial<TransactionFormValues>;
 };
 
 function FieldError({ message }: { message: string | undefined }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
 
-export function TransactionEditor({ transaction, options, defaultDate, onClose }: Props) {
+export function TransactionEditor({ transaction, options, defaultDate, onClose, initialValues }: Props) {
   const isNew = transaction === null;
   const [values, setValues] = useState<TransactionFormValues>(() =>
     transaction
       ? formValuesFromTransaction(transaction)
-      : emptyFormValues({ date: defaultDate, accountId: options.defaultAccountId ?? "" }),
+      : { ...emptyFormValues({ date: defaultDate, accountId: options.defaultAccountId ?? "" }), ...initialValues },
   );
-  const [categoryChosen, setCategoryChosen] = useState(!isNew);
+  const [categoryChosen, setCategoryChosen] = useState(!isNew || Boolean(initialValues?.categoryId));
   const [labelFocused, setLabelFocused] = useState(false);
   // The keypad makes room for the phone's keyboard while a text is being typed.
   const [typing, setTyping] = useState(false);
