@@ -1,5 +1,6 @@
-import { ShoppingCart, UtensilsCrossed } from "lucide-react";
+import { ShoppingBasket, UtensilsCrossed } from "lucide-react";
 import type { AppModule } from "@/modules/types";
+import { CoursesQuickAdd, RepasQuickAdd } from "./components/home-quick-add";
 import { CoursesHomeWidget, RepasHomeWidget } from "./components/home-widget";
 
 export const repasModule: AppModule = {
@@ -10,7 +11,11 @@ export const repasModule: AppModule = {
   icon: UtensilsCrossed,
   tileClass: "bg-app-repas",
   widgets: [
-    { id: "repas", title: "Repas", href: "/repas", size: "full", order: 10, component: RepasHomeWidget },
-    { id: "courses", title: "Courses", href: "/repas#courses", size: "half", order: 40, icon: ShoppingCart, component: CoursesHomeWidget },
+    { id: "repas", title: "Au menu", href: "/repas", object: "slate", order: 10, component: RepasHomeWidget },
+    { id: "courses", title: "Courses", href: "/repas#courses", object: "ticket", order: 40, component: CoursesHomeWidget },
+  ],
+  quickAdds: [
+    { id: "repas", label: "Repas", icon: UtensilsCrossed, order: 30, color: "#c23c28", component: RepasQuickAdd },
+    { id: "article", label: "Article", icon: ShoppingBasket, order: 40, color: "#2f6fb5", component: CoursesQuickAdd },
   ],
 };
