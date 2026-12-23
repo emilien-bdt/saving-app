@@ -50,7 +50,7 @@ export function PlannedCard({ dashboard, monthParam }: { dashboard: Dashboard; m
     <Card
       title="À pointer"
       aside={
-        <Link href={`/finances/transactions?mois=${monthParam}&statut=prevue`} className="text-primary">
+        <Link href={`/finances?mois=${monthParam}`} className="text-primary">
           {dashboard.planned.count} opération{dashboard.planned.count > 1 ? "s" : ""}
         </Link>
       }

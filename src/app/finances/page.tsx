@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { DashboardPage } from "@/modules/finances/components/dashboard/dashboard-page";
+import { AccountsPage } from "@/modules/finances/components/accounts/accounts-page";
 
-export const metadata: Metadata = { title: "Piloter – Save" };
+export const metadata: Metadata = { title: "Mes comptes – Save" };
 
 export default function Page({ searchParams }: PageProps<"/finances">) {
-  return <DashboardPage searchParams={searchParams} />;
+  return <AccountsPage searchParams={searchParams} />;
 }

@@ -38,3 +38,9 @@ export function formatDateFr(dateIso: string): string {
   const [year, month, day] = dateIso.split("-");
   return `${day}/${month}/${year}`;
 }
+
+/** "2026-12-24" → "jeu. 24 déc." */
+export function formatDayShort(dateIso: string): string {
+  const [year, month, day] = dateIso.split("-").map(Number);
+  return format(new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1), "EEE d MMM", { locale: fr });
+}

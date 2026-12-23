@@ -259,7 +259,7 @@ export function BankImport({ accounts, categories }: Props) {
           {result.cleared > 0 ? `, ${plural(result.cleared, "pointée", "pointées")}` : ""}
           {result.removed > 0 ? `, ${plural(result.removed, "retirée", "retirées")}` : ""}
           {result.rebased > 0 ? `, historique repris pour ${plural(result.rebased, "compte", "comptes")}` : ""}.{" "}
-          <Link href="/finances/transactions" className="font-semibold underline underline-offset-2">
+          <Link href="/finances" className="font-semibold underline underline-offset-2">
             Voir le Journal
           </Link>
         </div>

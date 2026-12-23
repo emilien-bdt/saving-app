@@ -1,34 +1,23 @@
 "use client";
 
-import { CircleCheck, CircleDashed } from "lucide-react";
-import { useOptimistic, useTransition } from "react";
-import { setTransactionStatus } from "../actions/transactions";
-import type { TransactionStatus } from "../domain/types";
+import { Check } from "lucide-react";
 
-/** One tap to clear / un-clear a transaction (optimistic). */
-export function StatusToggle({ id, status }: { id: string; status: TransactionStatus }) {
-  const [optimisticStatus, setOptimisticStatus] = useOptimistic(status);
-  const [, startTransition] = useTransition();
-  const cleared = optimisticStatus === "CLEARED";
-
+/** One tap to clear / un-clear a transaction (the row applies it optimistically). */
+export function StatusToggle({ cleared, onToggle }: { cleared: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
-      onClick={() =>
-        startTransition(async () => {
-          const next: TransactionStatus = cleared ? "PLANNED" : "CLEARED";
-          setOptimisticStatus(next);
-          await setTransactionStatus(id, next);
-        })
-      }
+      onClick={onToggle}
       aria-pressed={cleared}
       aria-label={cleared ? "Pointée — marquer comme prévue" : "Prévue — marquer comme pointée"}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-muted"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full active:opacity-60"
     >
       {cleared ? (
-        <CircleCheck className="size-6 text-positive" aria-hidden />
+        <span className="inline-flex size-6 items-center justify-center rounded-full bg-positive/20 text-positive">
+          <Check className="size-3.5" strokeWidth={3} aria-hidden />
+        </span>
       ) : (
-        <CircleDashed className="size-6 text-muted-foreground" aria-hidden />
+        <span className="size-6 rounded-full border-2 border-dashed border-warning" />
       )}
     </button>
   );
