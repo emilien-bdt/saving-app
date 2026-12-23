@@ -47,6 +47,32 @@ export function groupByDay<T extends ListTransaction>(items: readonly T[]): DayG
   return groups;
 }
 
+/**
+ * Journal of a month with a heading for every day, so that an entry can be added on any of them:
+ * the days without operation come as empty groups. Days after today are only added for a month
+ * that has not started (planning); today's month stops at today, unless an operation is planned later.
+ */
+export function withEmptyDays<T extends ListTransaction>(
+  groups: readonly DayGroup<T>[],
+  /** "AAAA-MM" */
+  monthParam: string,
+  lastDay: number,
+  todayIso: string,
+): DayGroup<T>[] {
+  const known = new Map(groups.filter((group) => group.dateIso !== null).map((group) => [group.dateIso, group]));
+  const futureMonth = monthParam > todayIso.slice(0, 7);
+  const days: DayGroup<T>[] = [];
+  for (let day = lastDay; day >= 1; day--) {
+    const dateIso = `${monthParam}-${String(day).padStart(2, "0")}`;
+    const group = known.get(dateIso);
+    if (group) days.push(group);
+    else if (futureMonth || dateIso <= todayIso) days.push({ key: dateIso, dateIso, items: [], netCents: 0 });
+  }
+  // Groups of another month (never expected) and « Plusieurs jours » keep their place at the end.
+  const listed = new Set(days.map((group) => group.key));
+  return [...days, ...groups.filter((group) => !listed.has(group.key))];
+}
+
 export type LabelGroup<T extends ListTransaction> = {
   key: string;
   label: string;
@@ -101,5 +127,39 @@ export function summarizeMonth(items: readonly Pick<ListTransaction, "type" | "s
       clearedCents: income.clearedCents - expense.clearedCents,
       projectedCents: income.projectedCents - expense.projectedCents,
     },
+  };
+}
+
+export type ClearingProgress<T extends ListTransaction> = {
+  /** Stored operations still planned, oldest first (the next one to go through the bank on top). */
+  toClear: T[];
+  /** Everything else, in the order received. */
+  rest: T[];
+  clearedCount: number;
+  totalCount: number;
+  /** Impact of the operations to clear on the balance (incomes +, expenses −, transfers 0). */
+  toClearCents: Cents;
+};
+
+/**
+ * « Faire ses comptes »: the planned operations apart, with how far the month is cleared.
+ * Rows computed by the app (interest) are never to clear and do not count in the progress.
+ */
+export function clearingProgress<T extends ListTransaction & { computed?: boolean }>(items: readonly T[]): ClearingProgress<T> {
+  const toClear: T[] = [];
+  const rest: T[] = [];
+  let storedCount = 0;
+  for (const item of items) {
+    if (!item.computed) storedCount++;
+    if (item.status === "PLANNED" && !item.computed) toClear.push(item);
+    else rest.push(item);
+  }
+  toClear.sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+  return {
+    toClear,
+    rest,
+    clearedCount: storedCount - toClear.length,
+    totalCount: storedCount,
+    toClearCents: toClear.reduce((sum, item) => sum + signedAmountCents(item), 0),
   };
 }

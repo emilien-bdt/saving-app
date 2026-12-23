@@ -8,7 +8,8 @@ import { PullToRefresh } from "./pull-to-refresh";
 
 /**
  * Apps navigation on every page: tab bar at the bottom of a phone,
- * top bar on a computer. Also mounts pull-to-refresh.
+ * top bar on a computer. Same shape everywhere, in the colours of the current module
+ * (theme tokens). Also mounts pull-to-refresh.
  */
 export function AppTabBar({ apps }: { apps: readonly NavApp[] }) {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function AppTabBar({ apps }: { apps: readonly NavApp[] }) {
               key={item.id}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-muted aria-[current=page]:bg-primary/12 aria-[current=page]:text-primary [&_svg]:size-[18px]"
+              className="inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground [&_svg]:size-[18px]"
             >
               {item.icon}
               {item.name}
@@ -46,9 +47,11 @@ export function AppTabBar({ apps }: { apps: readonly NavApp[] }) {
               key={item.id}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-muted-foreground transition-colors aria-[current=page]:text-primary [&_svg]:size-6 [&_svg]:stroke-[1.9]"
+              className="group flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-muted-foreground transition-colors aria-[current=page]:text-foreground"
             >
-              {item.icon}
+              <span className="inline-flex h-7 w-[3.25rem] items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground group-active:opacity-70 [&_svg]:size-[22px] [&_svg]:stroke-[1.9]">
+                {item.icon}
+              </span>
               {item.name}
             </Link>
           ))}

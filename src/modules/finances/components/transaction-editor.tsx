@@ -1,17 +1,20 @@
 "use client";
 
+import { Delete } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { addDaysIso, todayIso } from "@/shared/lib/today";
 import { Button } from "@/shared/ui/button";
 import { deleteTransaction, saveTransaction } from "../actions/transactions";
 import { matchSuggestions } from "../domain/suggestions";
 import {
+  type AmountKey,
   applySuggestion,
   changeDate,
   changeType,
   emptyFormValues,
   formValuesFromTransaction,
   formValuesToInput,
+  pressAmountKey,
   type TransactionFormValues,
   valuesForNextEntry,
 } from "../domain/transaction-form";
@@ -19,12 +22,17 @@ import type { TransactionType } from "../domain/types";
 import type { TransactionFormOptions, TransactionItem } from "../view-models";
 import { CategoryIcon } from "./category-icon";
 import { Sheet } from "@/shared/ui/sheet";
+// Classes of the keypad; every rule is scoped, so the sheet can also be opened outside the Finances pages.
+import "./cockpit.css";
 
 const TYPES: { type: TransactionType; label: string }[] = [
   { type: "EXPENSE", label: "Dépense" },
   { type: "INCOME", label: "Revenu" },
   { type: "TRANSFER", label: "Virement" },
 ];
+
+/** Keypad of the phone, row by row; « submit » spans the last three rows of the 4th column. */
+const KEYPAD: readonly (AmountKey | "submit" | "continue")[] = ["1", "2", "3", "back", "4", "5", "6", "submit", "7", "8", "9", ",", "0", "continue"];
 
 const inputClass =
   "h-11 w-full rounded-xl bg-muted px-3.5 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 aria-invalid:ring-2 aria-invalid:ring-destructive disabled:opacity-50";
@@ -35,21 +43,25 @@ type Props = {
   options: TransactionFormOptions;
   defaultDate: string;
   onClose: () => void;
+  /** New entry started elsewhere (quick line of the journal): what was already typed or chosen. */
+  initialValues?: Partial<TransactionFormValues>;
 };
 
 function FieldError({ message }: { message: string | undefined }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
 
-export function TransactionEditor({ transaction, options, defaultDate, onClose }: Props) {
+export function TransactionEditor({ transaction, options, defaultDate, onClose, initialValues }: Props) {
   const isNew = transaction === null;
   const [values, setValues] = useState<TransactionFormValues>(() =>
     transaction
       ? formValuesFromTransaction(transaction)
-      : emptyFormValues({ date: defaultDate, accountId: options.defaultAccountId ?? "" }),
+      : { ...emptyFormValues({ date: defaultDate, accountId: options.defaultAccountId ?? "" }), ...initialValues },
   );
-  const [categoryChosen, setCategoryChosen] = useState(!isNew);
+  const [categoryChosen, setCategoryChosen] = useState(!isNew || Boolean(initialValues?.categoryId));
   const [labelFocused, setLabelFocused] = useState(false);
+  // The keypad makes room for the phone's keyboard while a text is being typed.
+  const [typing, setTyping] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
@@ -107,7 +119,7 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
     });
 
   return (
-    <Sheet title={isNew ? "Nouvelle transaction" : "Modifier la transaction"} onClose={onClose} initialFocus={amountRef}>
+    <Sheet title={isNew ? "Nouvelle opération" : "Modifier l'opération"} onClose={onClose} initialFocus={amountRef}>
       <form
         className="grid gap-4"
         onSubmit={(event) => {
@@ -134,6 +146,9 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
             Montant
           </label>
           <div className="flex items-baseline gap-2">
+            <output className="min-w-0 flex-1 truncate border-b py-1 text-[40px] leading-[48px] font-bold tabular-nums sm:hidden" aria-live="polite">
+              {values.amount === "" ? <span className="text-muted-foreground">0,00</span> : values.amount}
+            </output>
             <input
               ref={amountRef}
               id="amount"
@@ -143,7 +158,7 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
               value={values.amount}
               onChange={(event) => set({ amount: event.target.value })}
               aria-invalid={errors.amount ? true : undefined}
-              className="w-full border-b bg-transparent py-1 text-4xl font-semibold tabular-nums outline-none aria-invalid:border-destructive"
+              className="hidden w-full border-b bg-transparent py-1 text-4xl font-bold tabular-nums outline-none aria-invalid:border-destructive sm:block"
             />
             <span className="text-2xl text-muted-foreground">€</span>
           </div>
@@ -159,8 +174,14 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
             autoComplete="off"
             value={values.label}
             onChange={(event) => set({ label: event.target.value })}
-            onFocus={() => setLabelFocused(true)}
-            onBlur={() => setTimeout(() => setLabelFocused(false), 150)}
+            onFocus={() => {
+              setLabelFocused(true);
+              setTyping(true);
+            }}
+            onBlur={() => {
+              setTyping(false);
+              setTimeout(() => setLabelFocused(false), 150);
+            }}
             aria-invalid={errors.label ? true : undefined}
             className={inputClass}
           />
@@ -243,7 +264,8 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
                   style={values.categoryId === category.id ? { backgroundColor: category.color } : undefined}
                 >
                   <CategoryIcon icon={category.icon} className="size-4" />
-                  {category.name}
+                  {/* « Courses, alimentation, repas travail » → « Courses »: the chips must fit a phone. */}
+                  <span title={category.name}>{category.name.split(",")[0]}</span>
                 </button>
               ))}
             </div>
@@ -321,6 +343,8 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
             value={values.note}
             onChange={(event) => set({ note: event.target.value })}
             rows={2}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
             aria-label="Note"
             className="mt-2 w-full rounded-xl bg-muted px-3.5 py-2.5 text-[17px] outline-none"
           />
@@ -337,7 +361,49 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        {/* Phone: the keypad types the amount and carries the actions; it stays at the bottom of the sheet. */}
+        {typing ? null : (
+          <div className="cockpit-keypad -mx-1 grid grid-cols-[1fr_1fr_1fr_1.15fr] gap-1.5 px-1 pt-2 sm:hidden" role="group" aria-label="Pavé numérique">
+            {KEYPAD.map((key) =>
+              key === "submit" ? (
+                <button
+                  key={key}
+                  type="submit"
+                  disabled={pending}
+                  className="row-span-3 rounded-[0.65rem] bg-primary text-[15px] font-bold text-primary-foreground active:opacity-70 disabled:opacity-50"
+                >
+                  {pending ? "…" : isNew ? "Ajouter" : "Enregistrer"}
+                </button>
+              ) : key === "continue" ? (
+                isNew ? (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => submit("continue")}
+                    className="cockpit-key cockpit-key-text text-muted-foreground"
+                  >
+                    Ajouter et continuer
+                  </button>
+                ) : (
+                  <span key={key} />
+                )
+              ) : (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={key === "back" ? "Effacer" : key === "," ? "Virgule" : key}
+                  onClick={() => set({ amount: pressAmountKey(values.amount, key) })}
+                  className="cockpit-key"
+                >
+                  {key === "back" ? <Delete className="size-5" aria-hidden /> : key}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+
+        <div className={`flex flex-wrap items-center justify-end gap-2 ${isNew ? "hidden sm:flex" : ""}`}>
           {isNew ? (
             <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => submit("continue")}>
               Ajouter et continuer
@@ -357,7 +423,7 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose }
               Supprimer
             </Button>
           )}
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button type="submit" size="lg" disabled={pending} className="hidden sm:inline-flex">
             {pending ? "Enregistrement…" : isNew ? "Ajouter" : "Enregistrer"}
           </Button>
         </div>

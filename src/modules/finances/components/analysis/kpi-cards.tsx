@@ -9,14 +9,15 @@ function KpiCard({ label, cents, projectedCents, deltaCents, signed, hint }: Kpi
   const tone = signed ? (cents < 0 ? "text-destructive" : "text-positive") : "";
   const DeltaIcon = deltaCents >= 0 ? TrendingUp : TrendingDown;
   return (
-    <div className="min-w-0 rounded-2xl bg-card p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className={`mt-1 text-xl font-semibold sm:text-2xl tabular-nums ${tone}`}>{signed ? formatSignedCents(cents) : formatCents(cents)}</p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <div className="min-w-0 rounded-2xl bg-card p-2.5 sm:p-4">
+      <p className="cockpit-caption truncate">{label}</p>
+      <p className={`mt-1 truncate text-[13px] font-bold sm:text-xl tabular-nums ${tone}`}>{signed ? formatSignedCents(cents) : formatCents(cents)}</p>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground sm:text-xs">
         {deltaCents !== 0 ? (
           <span className={`inline-flex items-center gap-1 ${deltaCents >= 0 ? "text-positive" : "text-destructive"}`}>
-            <DeltaIcon className="size-3.5" aria-hidden />
-            {formatSignedCents(deltaCents)} {hint}
+            <DeltaIcon className="hidden size-3.5 sm:block" aria-hidden />
+            <span className="tabular-nums">{formatSignedCents(deltaCents)}</span>
+            <span className="hidden sm:inline">{hint}</span>
           </span>
         ) : null}
         {projectedCents !== cents ? (
@@ -30,7 +31,7 @@ function KpiCard({ label, cents, projectedCents, deltaCents, signed, hint }: Kpi
 export function KpiCards({ dashboard }: { dashboard: Dashboard }) {
   const previous = `vs ${monthName(dashboard.month.month === 1 ? 12 : dashboard.month.month - 1)}`;
   return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Indicateurs du mois">
+    <section className="grid grid-cols-3 gap-2 sm:gap-4" aria-label="Soldes">
       <KpiCard
         label="Total"
         cents={dashboard.total.clearedCents}
@@ -50,14 +51,6 @@ export function KpiCards({ dashboard }: { dashboard: Dashboard }) {
         cents={dashboard.pockets.clearedCents}
         projectedCents={dashboard.pockets.projectedCents}
         deltaCents={dashboard.pockets.clearedCents - dashboard.previous.pocketsCents}
-        hint={previous}
-      />
-      <KpiCard
-        label="Tendance (apports − dépenses)"
-        cents={dashboard.trend.clearedCents}
-        projectedCents={dashboard.trend.projectedCents}
-        deltaCents={dashboard.trend.projectedCents - dashboard.previous.trendCents}
-        signed
         hint={previous}
       />
     </section>

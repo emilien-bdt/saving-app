@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareTasks,
   daysBetween,
+  doorTasks,
   dueLabel,
   focusTasks,
   groupOf,
@@ -75,7 +76,7 @@ describe("dueLabel", () => {
     ["2026-11-23", "Aujourd'hui", "today"],
     ["2026-11-24", "Demain", "soon"],
     ["2026-11-22", "Hier", "overdue"],
-    ["2026-11-20", "Il y a 3 j", "overdue"],
+    ["2026-11-20", "Il y a 3\u00a0j", "overdue"],
     ["2026-11-27", "Vendredi", "soon"],
     ["2026-11-29", "Dimanche", "soon"],
     ["2026-11-30", "30/11", "normal"],
@@ -104,5 +105,10 @@ describe("summarizeTasks / focusTasks", () => {
   it("lists overdue (oldest first) then today (high first), limited", () => {
     expect(focusTasks(tasks, TODAY).map((t) => t.id)).toEqual(["old", "late", "today-high", "today"]);
     expect(focusTasks(tasks, TODAY, 2).map((t) => t.id)).toEqual(["old", "late"]);
+  });
+
+  it("fridge door: overdue and today first, then the rest of Ma journée, without duplicates", () => {
+    const withDay = tasks.map((item) => ({ ...item, myDayIso: item.id === "none" || item.id === "today" ? TODAY : item.id === "in8" ? "2026-11-22" : null }));
+    expect(doorTasks(withDay, TODAY).map((t) => t.id)).toEqual(["old", "late", "today-high", "today", "none"]);
   });
 });

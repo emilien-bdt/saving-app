@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 21/12/2026, **version 1.1** : To do façon Microsoft To Do + Post-it, Repas ardoise + courses sur la même page, page Nouveautés).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 23/12/2026, **version 1.2** : Finances en « Portefeuille » style Cockpit avec saisie rapide dans le journal, Accueil en porte de frigo).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -12,14 +12,14 @@
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
-| Tests | 313 tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.2** (24/12/2026, `package.json`) : rassemble les PR 6 (Finances Portefeuille + saisie rapide) et 7 (Accueil porte de frigo) ; nouveautés dans `src/modules/hub/whats-new.ts` (mot aimanté sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages). 1.1 (21/12/2026) : PR 1 à 4 |
+| Tests | 328 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
 ### Apparence
 - **Style iOS uniforme sur tout le site** (étape 18) : palette clair / sombre selon l'appareil, police système, grand titre qui se réduit au défilement, cartes et listes groupées, formulaires dans une fenêtre qui monte du bas (glisser vers le bas pour fermer), tirer pour rafraîchir.
-- Navigation : onglets des apps en bas sur iPhone (Accueil · Finances · To do · Repas), barre du haut sur ordinateur ; dans un module : grand titre, ⚙︎ Paramètres, « + », pages en contrôle segmenté.
+- Navigation : onglets des apps en bas sur iPhone (Accueil · Finances · To do · Repas), barre du haut sur ordinateur, pastille pleine aux couleurs de la partie ouverte ; dans un module : grand titre, ⚙︎ Paramètres, « + », pages en contrôle segmenté.
 - ⚠️ Rendu à valider sur l'iPhone.
 
 ### Comptes et foyers — `/parametres`, `/admin`, `/invitation/…`
@@ -30,39 +30,49 @@
 - Installable sur iPhone (« Sur l'écran d'accueil »), s'ouvre sur l'Accueil (`/`).
 
 ### Accueil — `/`
-- Grand titre « Accueil » + date, pastille profil (déconnexion).
-- Carte **Nouveau dans Save x.y** en tête tant que la personne ne l'a ni ouverte ni fermée (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
-- Cartes dans l'ordre : **Repas** (ce midi, ce soir, demain soir, proposé / validé), **To do** (en retard + du jour, cochables), **Finances** (total, tendance du mois, dépenses / prévu) et **Courses** (articles restants, progression) côte à côte.
+- **Porte de frigo** (étape 28) : émail en clair, acier brossé en sombre ; même décor pour Réglages, Nouveautés et Administration. Grand titre « Sur le frigo » + date, « + », pastille profil (Réglages).
+- Objets : **Au menu** (ardoise : ce midi, ce soir, demain soir, proposé / validé, repas prévus de la semaine), **post-it To do** (en retard et du jour d'abord, puis Ma journée ; cochables ; 3 sur iPhone, 6 sur grand écran, « Tout voir »), **Finances** (écran digital : total, tendance du mois, dépenses / prévu, « + » pour saisir), **Courses** (ticket : articles restants, cochables sur place, une ligne cochée reste barrée jusqu'au rechargement). Toucher un objet ouvre sa partie. Une partie désactivée n'a ni objet ni aimant.
+- **« + »** : aimants Dépense, Tâche (dans Ma journée), Repas, Article (saisie libre + basiques), sans quitter l'Accueil.
+- Mot aimanté **Nouveau dans Save x.y** tant que la personne ne l'a ni ouvert ni fermé (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
 
 ### Navigation
-- Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
+- Finances : **Mes comptes · Analyse** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
 - To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
 - Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
 
-### Piloter — `/finances` (lecture seule)
-- Navigation par mois (`?mois=AAAA-MM`).
-- Indicateurs : Total, Épargne (hors pockets), Pockets, Tendance (réel et prévu, écart vs mois précédent).
-- Intérêts journaliers inclus dans les soldes, la Tendance et les Apports.
-- « Où part l'argent » : barres par catégorie, part du mois, écart à la moyenne 6 mois ; clic → Journal filtré.
-- Comptes en trois blocs **Courant / Épargne / Pockets**, chacun avec son total (début du mois, évolution, solde actuel, prévu) et le détail par compte.
-- Évolution 12 mois (solde total + tendance mensuelle), en SVG.
-- Cartes : Apports, À pointer, Virements internes, Plus gros postes.
-- ⚠️ Rendu visuel pas encore validé à l'écran (calculs vérifiés sur l'Excel).
+### Finances — style « Cockpit » (23/12/2026, à valider sur l'iPhone)
+- Palette propre au module, claire ou sombre selon l'appareil, montants en chiffres d'instrument (`components/cockpit.css`) ; aucune donnée touchée.
+
+### Mes comptes — `/finances`
+- Navigation par mois (`?mois=AAAA-MM`), total de tous les comptes et tendance du mois.
+- Une carte par bloc **Courant / Épargne / Pockets** : solde, courbe sur 12 mois, prévu fin de mois (ou évolution depuis le début du mois), détail par compte quand il y en a plusieurs. À faire défiler sur iPhone, en colonne sur ordinateur.
+- Toucher une carte affiche **son journal juste dessous** (`?bloc=`), toucher un compte de la carte le sien (`?compte=`) ; « Tous les comptes » revient à tout.
+- **À pointer** en tête du journal : opérations prévues du mois, avancement « n sur m pointées », impact sur le solde ; **cocher** la pastille ou **balayer la ligne vers la droite** (iPhone) pour pointer.
+- Journal du mois par jour (vue Détaillée) ou par libellé (Groupée, choix mémorisé) ; recherche, filtres compte / catégorie / statut ; toucher une ligne pour la modifier ou la supprimer ; ligne calculée **Intérêts** par compte d'épargne.
+- iPhone : en défilant, les trois soldes restent en haut avec la recherche. Ordinateur large : jauge du mois et « où part l'argent » dans une troisième colonne.
+- L'ancienne adresse `/finances/transactions` redirige ici.
+
+### Analyse — `/finances/analyse` (lecture seule)
+- **Jauge du mois** : part des revenus déjà dépensée (et avec le prévu), tendance réelle et prévue.
+- Soldes Total / Épargne / Pockets (écart vs mois précédent, prévu), À pointer.
+- « Où part l'argent » : barres par catégorie avec un repère à la moyenne des 6 mois précédents ; clic → journal filtré.
+- Comptes en trois blocs (début du mois, évolution, prévu), évolution 12 mois, apports, virements internes, plus gros postes.
+- Intérêts journaliers inclus dans les soldes, la tendance et les apports.
+
+### Saisie rapide dans le journal
+- Un **« + » sur chaque jour** du journal (vue Détaillée) ; sans filtre, **tous les jours du mois** sont listés, ceux sans opération en ligne fine pointillée (jusqu'à aujourd'hui pour le mois en cours).
+- Ligne rapide : libellé (habitudes proposées dessous, un geste remplit type et catégorie), « − / + » dépense ou revenu, montant (clavier numérique du téléphone), catégorie, compte, **OK**. La ligne reste ouverte sur le jour pour enchaîner ; « Annuler » supprime la dernière ajoutée.
+- « Plus… » ouvre le formulaire complet avec ce qui est déjà saisi et la date du jour touché (virement, note, statut).
+- Ordinateur : tout au clavier (Entrée : montant puis ajouter, Échap : fermer, ↑ ↓ : changer de jour en gardant la saisie).
 
 ### Saisir — formulaire « + »
-- Montant au clavier numérique, Dépense / Revenu / Virement, catégories en puces (les plus utilisées d'abord).
+- iPhone : **pavé numérique** dans la fenêtre (pas de clavier du téléphone pour le montant), « Ajouter » et « Ajouter et continuer » sur le pavé ; ordinateur : champ montant classique.
+- Dépense / Revenu / Virement, catégories en puces (nom court, les plus utilisées d'abord).
 - Suggestions de libellés : un libellé connu pré-remplit sa catégorie habituelle.
 - Aujourd'hui / Hier / date, compte, statut (pointée par défaut), note facultative.
-- « Ajouter et continuer » pour enchaîner.
-
-### Journal — `/finances/transactions`
-- Liste du mois, vues **Détaillée** (par jour) et **Groupée** (par libellé), choix mémorisé.
-- Filtres : recherche, compte, catégorie, statut.
-- Pointage en un geste ; modification et suppression d'une transaction.
-- Ligne calculée **Intérêts** par compte d'épargne (gagnés jusqu'à hier + à venir d'ici la fin du mois), non modifiable.
 
 ### Importer un relevé bancaire — `/finances/import` (étapes 21 Revolut, 22 BoursoBank)
-- Accès : Journal › « Importer », ou Paramètres › « Importer un relevé bancaire ».
+- Accès : Mes comptes › « Importer » (au-dessus du journal), ou Paramètres › « Importer un relevé bancaire ».
 - **Revolut** : CSV exporté de l'app (Comptes › ⋯ › Relevé › Excel) : export des opérations (tous les produits : « Valeur actuelle », « Dépôt »…) ou relevé d'un compte d'épargne ; en-têtes français ou anglais.
 - **BoursoBank** : CSV « Exporter les opérations » (séparateur « ; », tout l'historique) ; libellé = « Libellé Suggéré » quand Bourso a trouvé le commerçant ; la catégorie Bourso aide à choisir la nôtre ; compte proposé : un compte dont le nom contient « Bourso ».
 - **À partir du** : date choisie dans l'aperçu ; les lignes antérieures à l'ouverture du compte dans Save sont ignorées par défaut.
@@ -122,7 +132,7 @@
 A. ~~Maquettes iPhone~~ (validées le 24/11/2026).
 B. ~~**Socle design iOS (étape 18)**~~ fait le 24/11/2026, appliqué à tout le site d'un coup (y compris Repas) ; reste à valider sur l'iPhone. Plus tard : gestes balayer pour cocher / supprimer, transitions entre pages.
 C. ~~**Comptes, foyers, admin**~~ (étape 20, à valider à l'écran après migration) : `User`, `Household`, invitations (admin → compte, membre → foyer), connexion email + mot de passe, page Admin (membres, modules par personne), Paramètres › Foyer (inviter, rejoindre, quitter) ; migration de mes données vers mon compte ; Repas / Courses / listes To do partagées rattachés au foyer, Finances et autres listes à la personne.
-D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), gestes balayer pour cocher / supprimer.
+D. **Finitions par module** : ~~Finances repensé pour l'iPhone~~ (fait le 23/12/2026, style Cockpit, balayer pour pointer) ; reste : balayer pour supprimer.
 
 ### Chantier To do façon Microsoft To Do (validé le 20/12/2026)
 - ~~23a. Migration additive + logique~~ : Ma journée, Important, Planifié, Attribuées à moi, Tâches, Toutes, Terminées (`domain/views.ts`), suggestions de Ma journée, tri (5 critères + inverser), répétitions (`domain/repeat.ts`).
@@ -132,11 +142,11 @@ D. **Finitions par module** : Piloter repensé pour l'iPhone (graphiques), geste
 ### Ensuite
 0. **Valider à l'écran** l'Accueil et To do (Repas validé le 24/11/2026).
 0 bis. **Repas** : remplir les quantités pour 2 dans Plats (les suggestions Excel n'en ont souvent pas) et les conditionnements des ingrédients ; garder les fusions de plats lors d'un réimport.
-1. **Budgets** : un montant par catégorie (valable à partir d'un mois), écran Paramètres › Budgets avec proposition = moyenne 6 mois, consommé / reste / projection dans Piloter.
+1. **Budgets** : un montant par catégorie (valable à partir d'un mois), écran Paramètres › Budgets avec proposition = moyenne 6 mois, consommé / reste / projection dans Analyse.
 2. **Catégories modifiables** : nom, couleur, icône, sous-catégories.
 3. **Récurrences** : Paramètres › Récurrences, génération des opérations prévues en début de mois (le modèle `RecurringRule` existe déjà en base).
 4. **Vue annuelle** (remplace l'onglet `stats` de l'Excel).
-6. Plus tard : actions depuis Piloter (pointer, ajouter dans un bloc), To do : pièces jointes, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
+6. Plus tard : budgets par catégorie (modèle « enveloppes », écarté pour l'instant), To do : pièces jointes, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
 
 ## Limites connues
 
@@ -198,3 +208,5 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
 | 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
 | 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |
+| 28 | — | Accueil « porte de frigo » (`src/modules/hub/fridge.css`, objets du registre, courses cochables, « + » commun `quickAdds`), barre de navigation harmonisée, sans migration |
+| 1.2 | — | **Version 1.2** : fusion des PR 6 et 7, fenêtre « Dépense » de l'Accueil au style Cockpit, nouveautés 1.2, « Il y a 3 j » ne se coupe plus avant le « j » sur les post-it |

@@ -20,13 +20,14 @@ describe("parseMonthParam", () => {
 describe("parseTransactionFilters / parseView", () => {
   it("reads valid filters and drops the others", () => {
     expect(parseTransactionFilters({ compte: "cm1abc", categorie: "bad id!", statut: "prevue", q: "  boulangerie " })).toEqual({
+      group: null,
       accountId: "cm1abc",
       categoryId: null,
       status: "PLANNED",
       query: "boulangerie",
     });
     expect(parseTransactionFilters({ statut: "pointee", q: "   " })).toMatchObject({ status: "CLEARED", query: null });
-    expect(parseTransactionFilters({})).toEqual({ accountId: null, categoryId: null, status: null, query: null });
+    expect(parseTransactionFilters({})).toEqual({ group: null, accountId: null, categoryId: null, status: null, query: null });
   });
 
   it("prefers the URL, then the remembered view, then detailed", () => {

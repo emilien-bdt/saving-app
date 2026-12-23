@@ -2,11 +2,9 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Sparkles } from "lucide-react";
 import { requireSession } from "@/shared/auth/server";
-import { AppTabBar } from "@/shared/navigation/app-tab-bar";
 import { ios } from "@/shared/ui/ios";
-import { PageHeader } from "@/shared/ui/page-header";
-import { getNavApps } from "../navigation";
 import { appModules } from "../registry";
+import { FridgeShell } from "./fridge-shell";
 import { latestVersion, releasesFor, WHATS_NEW_COOKIE } from "./whats-new";
 import { MarkWhatsNewSeen } from "./whats-new-seen";
 
@@ -16,10 +14,8 @@ export async function WhatsNewPage() {
   const releases = releasesFor(scope.disabledModules);
 
   return (
-    <>
-      <AppTabBar apps={getNavApps(scope.disabledModules)} />
+    <FridgeShell title="Nouveautés" disabledModules={scope.disabledModules}>
       <MarkWhatsNewSeen version={latestVersion} cookie={WHATS_NEW_COOKIE} />
-      <PageHeader title="Nouveautés" />
       <main className={`${ios.page} space-y-7`}>
         {releases.map((release) => (
           <section key={release.version} aria-labelledby={`version-${release.version}`}>
@@ -32,7 +28,7 @@ export async function WhatsNewPage() {
                 const Icon = app?.icon ?? Sparkles;
                 return (
                   <li key={note.title} className="flex gap-3 px-4 py-3">
-                    <span className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-white ${app?.tileClass ?? "bg-primary"} [&_svg]:size-4`}>
+                    <span className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md ${app ? `text-white ${app.tileClass}` : "bg-primary text-primary-foreground"} [&_svg]:size-4`}>
                       <Icon aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -49,6 +45,6 @@ export async function WhatsNewPage() {
           </section>
         ))}
       </main>
-    </>
+    </FridgeShell>
   );
 }

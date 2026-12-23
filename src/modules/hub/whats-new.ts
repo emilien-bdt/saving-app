@@ -20,6 +20,48 @@ export type Release = {
 
 export const releases: readonly Release[] = [
   {
+    version: "1.2",
+    date: "2026-12-24",
+    headline: "Accueil en porte de frigo, Finances repensées",
+    notes: [
+      {
+        moduleId: null,
+        title: "L'Accueil devient une porte de frigo",
+        text: "Le menu sur une ardoise, vos tâches en post-it, vos comptes sur un petit écran et la liste de courses sur un ticket : cochez vos articles directement depuis l'Accueil. Émail en mode clair, acier brossé en mode sombre.",
+      },
+      {
+        moduleId: null,
+        title: "Un seul « + » pour tout",
+        text: "Le « + » de l'Accueil ajoute une dépense, une tâche, un repas ou un article de courses, sans quitter la page.",
+      },
+      {
+        moduleId: null,
+        title: "Navigation harmonisée",
+        text: "La barre de navigation prend la couleur de la partie ouverte. Réglages et Nouveautés ont le même décor que l'Accueil.",
+      },
+      {
+        moduleId: "finances",
+        title: "Mes comptes",
+        text: "Une carte par bloc (courant, épargne, pockets) avec son solde et sa courbe sur 12 mois ; touchez une carte pour voir son journal juste en dessous. Nouveau style « tableau de bord », en clair comme en sombre.",
+      },
+      {
+        moduleId: "finances",
+        title: "Saisie rapide dans le journal",
+        text: "Chaque jour du journal a son « + » : tapez le libellé et le montant, c'est enregistré à la bonne date, et la ligne reste ouverte pour enchaîner. « Plus… » ouvre la saisie complète.",
+      },
+      {
+        moduleId: "finances",
+        title: "À pointer",
+        text: "En tête du journal, les opérations prévues du mois avec l'avancement du pointage. Cochez-les, ou sur iPhone balayez la ligne vers la droite pour la pointer.",
+      },
+      {
+        moduleId: "finances",
+        title: "Analyse",
+        text: "Une page pour lire le mois : jauge de la part des revenus déjà dépensée, où part l'argent par catégorie, évolution sur 12 mois, plus gros postes.",
+      },
+    ],
+  },
+  {
     version: "1.1",
     date: "2026-12-21",
     headline: "To do repensée, courses sous les repas",

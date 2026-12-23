@@ -8,6 +8,8 @@ import {
   formValuesFromTransaction,
   formValuesToInput,
   valuesForNextEntry,
+  type AmountKey,
+  pressAmountKey,
 } from "./transaction-form";
 
 const empty = emptyFormValues({ date: "2026-11-16", accountId: "cc" });
@@ -90,5 +92,24 @@ describe("transaction form", () => {
       categoryId: null,
       toAccountId: "la",
     });
+  });
+});
+
+describe("pressAmountKey (keypad)", () => {
+  const type = (keys: string, start = "") =>
+    keys.split("").reduce((amount, key) => pressAmountKey(amount, (key === "<" ? "back" : key) as AmountKey), start);
+
+  it("types an amount with one comma and two decimals", () => {
+    expect(type("23,85")).toBe("23,85");
+    expect(type("23,8,59")).toBe("23,85");
+    expect(type(",5")).toBe("0,5");
+    expect(type("007")).toBe("7");
+    expect(type("12345678")).toBe("123456");
+  });
+
+  it("erases and starts again from an existing amount", () => {
+    expect(type("<<4", "12,50")).toBe("12,4");
+    expect(type("<", "")).toBe("");
+    expect(type("5", "12.5")).toBe("12,55");
   });
 });

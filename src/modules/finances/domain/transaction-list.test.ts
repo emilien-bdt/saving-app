@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByDay, groupByLabel, type ListTransaction, signedAmountCents, summarizeMonth } from "./transaction-list";
+import { groupByDay, groupByLabel, type ListTransaction, signedAmountCents, summarizeMonth, clearingProgress, withEmptyDays } from "./transaction-list";
 
 let next = 0;
 const tx = (overrides: Partial<ListTransaction>): ListTransaction => ({
@@ -63,5 +63,51 @@ describe("summarizeMonth / signedAmountCents", () => {
       trend: { clearedCents: -16884, projectedCents: -17884 },
     });
     expect([signedAmountCents(tx({ type: "INCOME" })), signedAmountCents(tx({})), signedAmountCents(tx({ type: "TRANSFER" }))]).toEqual([100, -100, 0]);
+  });
+});
+
+describe("clearingProgress (« À pointer »)", () => {
+  it("sets the planned operations apart, oldest first, and counts the progress", () => {
+    const progress = clearingProgress([
+      tx({ id: "a", amountCents: 500 }),
+      tx({ id: "b", amountCents: 2000, status: "PLANNED", dateIso: "2026-11-28" }),
+      tx({ id: "c", type: "INCOME", amountCents: 5000, status: "PLANNED", dateIso: "2026-11-24" }),
+      tx({ id: "d", type: "TRANSFER", amountCents: 9000, status: "PLANNED", dateIso: "2026-11-26" }),
+      { ...tx({ id: "interest", type: "INCOME", amountCents: 120, status: "PLANNED" }), computed: true },
+    ]);
+    expect(progress.toClear.map((item) => item.id)).toEqual(["c", "d", "b"]);
+    expect(progress.rest.map((item) => item.id)).toEqual(["a", "interest"]);
+    expect([progress.clearedCount, progress.totalCount, progress.toClearCents]).toEqual([1, 4, 3000]);
+  });
+
+  it("is complete when nothing is planned", () => {
+    expect(clearingProgress([tx({}), tx({})])).toMatchObject({ toClear: [], clearedCount: 2, totalCount: 2, toClearCents: 0 });
+  });
+});
+
+describe("withEmptyDays", () => {
+  const groups = groupByDay([
+    tx({ dateIso: "2026-12-19" }),
+    tx({ dateIso: "2026-12-28", status: "PLANNED" }),
+    tx({ dateIso: "2026-12-31", dayUnknown: true }),
+  ]);
+
+  it("lists every day up to today, keeps later planned days and « Plusieurs jours » last", () => {
+    const keys = withEmptyDays(groups, "2026-12", 31, "2026-12-23").map((group) => group.key);
+    expect(keys.slice(0, 3)).toEqual(["2026-12-28", "2026-12-23", "2026-12-22"]);
+    expect(keys.at(-2)).toBe("2026-12-01");
+    expect(keys.at(-1)).toBe("unknown");
+    expect(keys).toHaveLength(25);
+  });
+
+  it("gives empty groups for the days without operation and keeps the others untouched", () => {
+    const days = withEmptyDays(groups, "2026-12", 31, "2026-12-23");
+    expect(days.find((group) => group.key === "2026-12-20")).toEqual({ key: "2026-12-20", dateIso: "2026-12-20", items: [], netCents: 0 });
+    expect(days.find((group) => group.key === "2026-12-19")?.items).toHaveLength(1);
+  });
+
+  it("lists the whole month when it is over or has not started", () => {
+    expect(withEmptyDays([], "2026-11", 30, "2026-12-23")).toHaveLength(30);
+    expect(withEmptyDays([], "2027-02", 28, "2026-12-23")).toHaveLength(28);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDashboard, type DashboardAccountInput, type DashboardCategoryInput, type DashboardTransaction } from "./dashboard";
+import { buildDashboard, type DashboardAccountInput, type DashboardCategoryInput, type DashboardTransaction, monthGauge } from "./dashboard";
 
 const accounts: DashboardAccountInput[] = [
   { id: "cc", name: "Compte Courant", type: "CHECKING", parentId: null, initialBalanceCents: 10_000, archived: false, openedOnIso: "2026-01-01" },
@@ -133,5 +133,19 @@ describe("buildDashboard with computed interest", () => {
     expect(dashboard.trend.projectedCents).toBe(72_400 + 200);
     expect(dashboard.planned.count).toBe(1);
     expect(dashboard.incomes.find((line) => line.label === "Intérêts")?.cents).toBe(200);
+  });
+});
+
+describe("monthGauge", () => {
+  const balance = (clearedCents: number, projectedCents: number) => ({ clearedCents, projectedCents });
+
+  it("gives the share of the incomes spent, then spent with the planned operations", () => {
+    expect(monthGauge(balance(200_000, 248_000), balance(124_000, 186_000))).toEqual({ spent: 0.5, planned: 0.75 });
+  });
+
+  it("caps to the dial and fills it without income", () => {
+    expect(monthGauge(balance(0, 100_000), balance(150_000, 150_000))).toEqual({ spent: 1, planned: 1 });
+    expect(monthGauge(balance(0, 0), balance(0, 4_000))).toEqual({ spent: 0, planned: 1 });
+    expect(monthGauge(balance(0, 0), balance(0, 0))).toEqual({ spent: 0, planned: 0 });
   });
 });

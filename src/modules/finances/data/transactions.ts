@@ -10,12 +10,21 @@ import type { TransactionItem } from "../view-models";
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
-export async function listMonthTransactions(month: YearMonth, filters: TransactionFilters): Promise<TransactionItem[]> {
+export async function listMonthTransactions(
+  month: YearMonth,
+  filters: TransactionFilters,
+  /** Accounts of `filters.group` (see accountIdsOfGroup). */
+  groupAccountIds: readonly string[] = [],
+): Promise<TransactionItem[]> {
   const { userId } = await requireSession();
   const { start, end } = monthRange(month);
   const conditions: Prisma.TransactionWhereInput[] = [{ userId }, { date: { gte: start, lt: end } }];
   if (filters.accountId) {
     conditions.push({ OR: [{ accountId: filters.accountId }, { toAccountId: filters.accountId }] });
+  }
+  if (filters.group) {
+    const ids = [...groupAccountIds];
+    conditions.push({ OR: [{ accountId: { in: ids } }, { toAccountId: { in: ids } }] });
   }
   if (filters.categoryId) {
     conditions.push({ OR: [{ categoryId: filters.categoryId }, { category: { parentId: filters.categoryId } }] });
@@ -79,9 +88,11 @@ export async function findTransactionReferences(id: string) {
   return db.transaction.findUnique({ where: { id, userId }, select: { accountId: true, toAccountId: true, categoryId: true } });
 }
 
-export async function createTransaction(data: TransactionData): Promise<void> {
+/** Returns the id of the new transaction. */
+export async function createTransaction(data: TransactionData): Promise<string> {
   const { userId } = await requireSession();
-  await db.transaction.create({ data: { ...data, userId } });
+  const { id } = await db.transaction.create({ data: { ...data, userId }, select: { id: true } });
+  return id;
 }
 
 export async function updateTransaction(id: string, data: TransactionData): Promise<void> {

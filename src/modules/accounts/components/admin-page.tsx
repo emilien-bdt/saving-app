@@ -1,11 +1,9 @@
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { getNavApps } from "@/modules/navigation";
+import { FridgeShell } from "@/modules/hub/fridge-shell";
 import { appModules } from "@/modules/registry";
 import { requireAdmin } from "@/shared/auth/server";
-import { AppTabBar } from "@/shared/navigation/app-tab-bar";
 import { ios } from "@/shared/ui/ios";
-import { PageHeader } from "@/shared/ui/page-header";
 import { listMembers } from "../data/users";
 import { AdminMembers } from "./admin-members";
 
@@ -15,9 +13,7 @@ export async function AdminPage() {
   const modules = appModules.map(({ id, name }) => ({ id, name }));
 
   return (
-    <>
-      <AppTabBar apps={getNavApps(scope.disabledModules)} />
-      <PageHeader title="Administration" eyebrow="Réglages" />
+    <FridgeShell title="Administration" eyebrow="Réglages" disabledModules={scope.disabledModules}>
       <main className={ios.page}>
         <AdminMembers
           modules={modules}
@@ -33,6 +29,6 @@ export async function AdminPage() {
           }))}
         />
       </main>
-    </>
+    </FridgeShell>
   );
 }

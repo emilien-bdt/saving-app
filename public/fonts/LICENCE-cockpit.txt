@@ -1,0 +1,4 @@
+space-grotesk.woff2 — Space Grotesk (latin subset, variable 300-700), Copyright 2020 The Space Grotesk Project Authors
+(https://github.com/floriankarsten/space-grotesk), SIL Open Font License 1.1 (https://openfontlicense.org).
+jetbrains-mono.woff2 — JetBrains Mono (latin subset, variable 400-800), Copyright 2020 The JetBrains Mono Project Authors
+(https://github.com/JetBrains/JetBrainsMono), SIL Open Font License 1.1 (https://openfontlicense.org).
