@@ -87,6 +87,8 @@ export type MonthPoint = {
   /** Cleared balances at the end of the month. */
   totalCents: Cents;
   savingsCents: Cents;
+  /** Cleared balance of each block (Courant / Épargne / Pockets) at the end of the month. */
+  groupCents: Record<AccountGroup, Cents>;
   incomeCents: Cents;
   expenseCents: Cents;
   trendCents: Cents;
@@ -154,7 +156,7 @@ function topLabels(transactions: readonly DashboardTransaction[], limit: number)
   return [...groups.values()].sort((a, b) => b.cents - a.cents).slice(0, limit);
 }
 
-/** Everything the "Piloter" page shows for one month, computed from the raw transactions. */
+/** Everything « Mes comptes » and « Analyse » show for one month, computed from the raw transactions. */
 export function buildDashboard(input: {
   month: YearMonth;
   accounts: readonly DashboardAccountInput[];
@@ -315,6 +317,11 @@ export function buildDashboard(input: {
       hasData: monthKey(ym) >= firstKey,
       totalCents: sumBalances(accounts, balances).clearedCents,
       savingsCents: sumBalances(accounts, balances, savingsFilter).clearedCents,
+      groupCents: {
+        CHECKING: sumBalances(accounts, balances, inGroup("CHECKING")).clearedCents,
+        SAVINGS: sumBalances(accounts, balances, savingsFilter).clearedCents,
+        POCKETS: sumBalances(accounts, balances, inGroup("POCKETS")).clearedCents,
+      },
       incomeCents: flows.income.projectedCents,
       expenseCents: flows.expense.projectedCents,
       trendCents: flows.trend.projectedCents,
@@ -375,4 +382,16 @@ function topLabelsWithCategory(transactions: readonly DashboardTransaction[], li
     }
   }
   return [...groups.values()].sort((a, b) => b.cents - a.cents).slice(0, limit);
+}
+
+/**
+ * Month gauge: share of the month's incomes already spent (cleared) and spent once the
+ * planned operations have gone through, both capped to the dial (0–1).
+ * Without income, any expense fills the dial.
+ */
+export function monthGauge(income: Balance, expense: Balance): { spent: number; planned: number } {
+  const scale = Math.max(income.projectedCents, 0);
+  const share = (cents: Cents) => (cents <= 0 ? 0 : scale === 0 ? 1 : Math.min(cents / scale, 1));
+  const spent = share(expense.clearedCents);
+  return { spent, planned: Math.max(share(expense.projectedCents), spent) };
 }

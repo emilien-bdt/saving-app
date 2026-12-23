@@ -10,12 +10,21 @@ import type { TransactionItem } from "../view-models";
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
-export async function listMonthTransactions(month: YearMonth, filters: TransactionFilters): Promise<TransactionItem[]> {
+export async function listMonthTransactions(
+  month: YearMonth,
+  filters: TransactionFilters,
+  /** Accounts of `filters.group` (see accountIdsOfGroup). */
+  groupAccountIds: readonly string[] = [],
+): Promise<TransactionItem[]> {
   const { userId } = await requireSession();
   const { start, end } = monthRange(month);
   const conditions: Prisma.TransactionWhereInput[] = [{ userId }, { date: { gte: start, lt: end } }];
   if (filters.accountId) {
     conditions.push({ OR: [{ accountId: filters.accountId }, { toAccountId: filters.accountId }] });
+  }
+  if (filters.group) {
+    const ids = [...groupAccountIds];
+    conditions.push({ OR: [{ accountId: { in: ids } }, { toAccountId: { in: ids } }] });
   }
   if (filters.categoryId) {
     conditions.push({ OR: [{ categoryId: filters.categoryId }, { category: { parentId: filters.categoryId } }] });

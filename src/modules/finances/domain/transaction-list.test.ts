@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByDay, groupByLabel, type ListTransaction, signedAmountCents, summarizeMonth } from "./transaction-list";
+import { groupByDay, groupByLabel, type ListTransaction, signedAmountCents, summarizeMonth, clearingProgress } from "./transaction-list";
 
 let next = 0;
 const tx = (overrides: Partial<ListTransaction>): ListTransaction => ({
@@ -63,5 +63,24 @@ describe("summarizeMonth / signedAmountCents", () => {
       trend: { clearedCents: -16884, projectedCents: -17884 },
     });
     expect([signedAmountCents(tx({ type: "INCOME" })), signedAmountCents(tx({})), signedAmountCents(tx({ type: "TRANSFER" }))]).toEqual([100, -100, 0]);
+  });
+});
+
+describe("clearingProgress (« À pointer »)", () => {
+  it("sets the planned operations apart, oldest first, and counts the progress", () => {
+    const progress = clearingProgress([
+      tx({ id: "a", amountCents: 500 }),
+      tx({ id: "b", amountCents: 2000, status: "PLANNED", dateIso: "2026-11-28" }),
+      tx({ id: "c", type: "INCOME", amountCents: 5000, status: "PLANNED", dateIso: "2026-11-24" }),
+      tx({ id: "d", type: "TRANSFER", amountCents: 9000, status: "PLANNED", dateIso: "2026-11-26" }),
+      { ...tx({ id: "interest", type: "INCOME", amountCents: 120, status: "PLANNED" }), computed: true },
+    ]);
+    expect(progress.toClear.map((item) => item.id)).toEqual(["c", "d", "b"]);
+    expect(progress.rest.map((item) => item.id)).toEqual(["a", "interest"]);
+    expect([progress.clearedCount, progress.totalCount, progress.toClearCents]).toEqual([1, 4, 3000]);
+  });
+
+  it("is complete when nothing is planned", () => {
+    expect(clearingProgress([tx({}), tx({})])).toMatchObject({ toClear: [], clearedCount: 2, totalCount: 2, toClearCents: 0 });
   });
 });

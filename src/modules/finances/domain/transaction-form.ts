@@ -119,3 +119,16 @@ export function formValuesToInput(values: TransactionFormValues): TransactionInp
     categoryId: isTransfer ? null : values.categoryId,
   };
 }
+
+export type AmountKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "," | "back";
+
+/** Amount typed on the keypad of the entry sheet: digits, one comma, two decimals, 6 digits before it. */
+export function pressAmountKey(amount: string, key: AmountKey): string {
+  const current = amount.replace(".", ",").replace(/[^0-9,]/g, "");
+  if (key === "back") return current.slice(0, -1);
+  const [whole = "", decimals] = current.split(",");
+  if (key === ",") return decimals === undefined ? `${whole === "" ? "0" : whole},` : current;
+  if (decimals !== undefined) return decimals.length >= 2 ? current : current + key;
+  if (whole === "0") return key;
+  return whole.length >= 6 ? current : current + key;
+}

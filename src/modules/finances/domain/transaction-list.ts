@@ -103,3 +103,37 @@ export function summarizeMonth(items: readonly Pick<ListTransaction, "type" | "s
     },
   };
 }
+
+export type ClearingProgress<T extends ListTransaction> = {
+  /** Stored operations still planned, oldest first (the next one to go through the bank on top). */
+  toClear: T[];
+  /** Everything else, in the order received. */
+  rest: T[];
+  clearedCount: number;
+  totalCount: number;
+  /** Impact of the operations to clear on the balance (incomes +, expenses −, transfers 0). */
+  toClearCents: Cents;
+};
+
+/**
+ * « Faire ses comptes »: the planned operations apart, with how far the month is cleared.
+ * Rows computed by the app (interest) are never to clear and do not count in the progress.
+ */
+export function clearingProgress<T extends ListTransaction & { computed?: boolean }>(items: readonly T[]): ClearingProgress<T> {
+  const toClear: T[] = [];
+  const rest: T[] = [];
+  let storedCount = 0;
+  for (const item of items) {
+    if (!item.computed) storedCount++;
+    if (item.status === "PLANNED" && !item.computed) toClear.push(item);
+    else rest.push(item);
+  }
+  toClear.sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+  return {
+    toClear,
+    rest,
+    clearedCount: storedCount - toClear.length,
+    totalCount: storedCount,
+    toClearCents: toClear.reduce((sum, item) => sum + signedAmountCents(item), 0),
+  };
+}
