@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareTasks,
   daysBetween,
+  doorTasks,
   dueLabel,
   focusTasks,
   groupOf,
@@ -104,5 +105,10 @@ describe("summarizeTasks / focusTasks", () => {
   it("lists overdue (oldest first) then today (high first), limited", () => {
     expect(focusTasks(tasks, TODAY).map((t) => t.id)).toEqual(["old", "late", "today-high", "today"]);
     expect(focusTasks(tasks, TODAY, 2).map((t) => t.id)).toEqual(["old", "late"]);
+  });
+
+  it("fridge door: overdue and today first, then the rest of Ma journée, without duplicates", () => {
+    const withDay = tasks.map((item) => ({ ...item, myDayIso: item.id === "none" || item.id === "today" ? TODAY : item.id === "in8" ? "2026-11-22" : null }));
+    expect(doorTasks(withDay, TODAY).map((t) => t.id)).toEqual(["old", "late", "today-high", "today", "none"]);
   });
 });

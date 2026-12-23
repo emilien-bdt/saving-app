@@ -1,12 +1,10 @@
 import { ChevronRight, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { FridgeShell } from "@/modules/hub/fridge-shell";
 import { latestVersion } from "@/modules/hub/whats-new";
-import { getNavApps } from "@/modules/navigation";
 import { logout } from "@/shared/auth/actions";
 import { requireSession } from "@/shared/auth/server";
-import { AppTabBar } from "@/shared/navigation/app-tab-bar";
 import { ios } from "@/shared/ui/ios";
-import { PageHeader } from "@/shared/ui/page-header";
 import { getHomeOf, getHouseholdMembers } from "../data/households";
 import { getProfile } from "../data/users";
 import { HouseholdSection } from "./household-section";
@@ -19,9 +17,7 @@ export async function SettingsPage() {
   const needsSetup = !profile?.passwordHash || scope.login === "admin";
 
   return (
-    <>
-      <AppTabBar apps={getNavApps(scope.disabledModules)} />
-      <PageHeader title="Réglages" />
+    <FridgeShell title="Réglages" disabledModules={scope.disabledModules}>
       <main className={`${ios.page} space-y-7`}>
         {needsSetup ? (
           <p className="rounded-2xl bg-warning/15 px-4 py-3 text-[15px] text-warning">
@@ -83,6 +79,6 @@ export async function SettingsPage() {
           </button>
         </form>
       </main>
-    </>
+    </FridgeShell>
   );
 }

@@ -120,3 +120,10 @@ export function focusTasks<T extends TaskLike>(tasks: readonly T[], todayIso: st
     })
     .slice(0, limit);
 }
+
+/** Tasks on the fridge door (Accueil): overdue and today's first, then the rest of Ma journée. */
+export function doorTasks<T extends TaskLike & { myDayIso: string | null }>(tasks: readonly T[], todayIso: string): T[] {
+  const urgent = focusTasks(tasks, todayIso, tasks.length);
+  const seen = new Set(urgent.map((task) => task.id));
+  return [...urgent, ...tasks.filter((task) => task.myDayIso === todayIso && !seen.has(task.id)).sort(compareTasks)];
+}

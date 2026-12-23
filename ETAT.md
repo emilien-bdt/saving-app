@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 21/12/2026, **version 1.1** : To do façon Microsoft To Do + Post-it, Repas ardoise + courses sur la même page, page Nouveautés).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 23/12/2026, Accueil en porte de frigo ; **version 1.1** : To do façon Microsoft To Do + Post-it, Repas ardoise + courses sur la même page, page Nouveautés).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -13,13 +13,13 @@
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
 | Version | **1.1** (21/12/2026, `package.json`) : rassemble les PR 1 à 4 ; la liste des nouveautés est dans `src/modules/hub/whats-new.ts` (carte sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages) |
-| Tests | 313 tests de logique (Vitest), lint et typecheck au vert |
+| Tests | 317 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
 ### Apparence
 - **Style iOS uniforme sur tout le site** (étape 18) : palette clair / sombre selon l'appareil, police système, grand titre qui se réduit au défilement, cartes et listes groupées, formulaires dans une fenêtre qui monte du bas (glisser vers le bas pour fermer), tirer pour rafraîchir.
-- Navigation : onglets des apps en bas sur iPhone (Accueil · Finances · To do · Repas), barre du haut sur ordinateur ; dans un module : grand titre, ⚙︎ Paramètres, « + », pages en contrôle segmenté.
+- Navigation : onglets des apps en bas sur iPhone (Accueil · Finances · To do · Repas), barre du haut sur ordinateur, pastille pleine aux couleurs de la partie ouverte ; dans un module : grand titre, ⚙︎ Paramètres, « + », pages en contrôle segmenté.
 - ⚠️ Rendu à valider sur l'iPhone.
 
 ### Comptes et foyers — `/parametres`, `/admin`, `/invitation/…`
@@ -30,9 +30,10 @@
 - Installable sur iPhone (« Sur l'écran d'accueil »), s'ouvre sur l'Accueil (`/`).
 
 ### Accueil — `/`
-- Grand titre « Accueil » + date, pastille profil (déconnexion).
-- Carte **Nouveau dans Save x.y** en tête tant que la personne ne l'a ni ouverte ni fermée (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
-- Cartes dans l'ordre : **Repas** (ce midi, ce soir, demain soir, proposé / validé), **To do** (en retard + du jour, cochables), **Finances** (total, tendance du mois, dépenses / prévu) et **Courses** (articles restants, progression) côte à côte.
+- **Porte de frigo** (étape 28) : émail en clair, acier brossé en sombre ; même décor pour Réglages, Nouveautés et Administration. Grand titre « Sur le frigo » + date, « + », pastille profil (Réglages).
+- Objets : **Au menu** (ardoise : ce midi, ce soir, demain soir, proposé / validé, repas prévus de la semaine), **post-it To do** (en retard et du jour d'abord, puis Ma journée ; cochables ; 3 sur iPhone, 6 sur grand écran, « Tout voir »), **Finances** (écran digital : total, tendance du mois, dépenses / prévu, « + » pour saisir), **Courses** (ticket : articles restants, cochables sur place, une ligne cochée reste barrée jusqu'au rechargement). Toucher un objet ouvre sa partie. Une partie désactivée n'a ni objet ni aimant.
+- **« + »** : aimants Dépense, Tâche (dans Ma journée), Repas, Article (saisie libre + basiques), sans quitter l'Accueil.
+- Mot aimanté **Nouveau dans Save x.y** tant que la personne ne l'a ni ouvert ni fermé (cookie `save_nouveautes`), puis page **Nouveautés** (`/nouveautes`, aussi dans Réglages) : changements par version et par app, sans ceux des apps désactivées pour la personne.
 
 ### Navigation
 - Finances : **Piloter · Journal** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
@@ -198,3 +199,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 26 | `33e4b2c` | Repas sur iPhone : glisser un repas vers un autre jour de la bande (ouverture du jour après ½ s, destination affichée sous le doigt) |
 | 27 | `0308731` | Repas : ambiance « ardoise de bistrot » (`kitchen.css`, thème propre au module via `:root:has([data-kitchen])`, police Caveat), sans migration |
 | 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |
+| 28 | — | Accueil « porte de frigo » (`src/modules/hub/fridge.css`, objets du registre, courses cochables, « + » commun `quickAdds`), barre de navigation harmonisée, sans migration |
