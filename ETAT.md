@@ -210,3 +210,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 1.1 | — | **Version 1.1** : fusion des PR 1 à 4, page Nouveautés (`/nouveautes`, carte sur l'Accueil, ligne dans Réglages), Réglages : lignes Administration / Nouveautés sans trait parasite |
 | 28 | — | Accueil « porte de frigo » (`src/modules/hub/fridge.css`, objets du registre, courses cochables, « + » commun `quickAdds`), barre de navigation harmonisée, sans migration |
 | 1.2 | — | **Version 1.2** : fusion des PR 6 et 7, fenêtre « Dépense » de l'Accueil au style Cockpit, nouveautés 1.2, « Il y a 3 j » ne se coupe plus avant le « j » sur les post-it |
+| 29 | — | Nouveau logo : bouée rouge et blanche sur bleu nuit (icône iPhone, onglet, app installée), à la place de l'étoile |
