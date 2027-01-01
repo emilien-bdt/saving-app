@@ -16,9 +16,9 @@ const LINKS: ModuleNavLink[] = [
 /** Module frame (large title, Mes comptes · Analyse, ⚙︎) + « Saisir » (quick transaction sheet) on every page. */
 export function FinancesNav({ apps, options }: { apps: readonly NavApp[]; options: TransactionFormOptions }) {
   const [editorKey, setEditorKey] = useState<number | null>(null);
-  // Mes comptes and Analyse use the whole width of a computer screen; settings and import stay narrow.
+  // Mes comptes and Analyse use the whole width of a computer screen; shared expenses, settings and import stay narrow.
   const pathname = usePathname();
-  const wide = pathname === "/finances" || pathname.startsWith("/finances/analyse");
+  const wide = pathname === "/finances" || pathname === "/finances/analyse";
   return (
     <>
       <ModuleNav
