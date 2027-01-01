@@ -41,6 +41,7 @@ model User {
   passwordResets      Invitation[]    @relation("InvitationTarget")
   financeAccounts     Account[]
   financeCategories   Category[]
+  financeProjects     Project[]
   financeTransactions Transaction[]
   recurringRules      RecurringRule[]
   importBatches       ImportBatch[]

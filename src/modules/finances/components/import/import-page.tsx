@@ -14,7 +14,7 @@ export async function ImportPage() {
       <h2 className={ios.sectionTitle}>Importer un relevé bancaire</h2>
       <BankImport
         accounts={accounts}
-        categories={categories.filter((category) => !category.archived && !category.hasChildren)}
+        categories={categories.filter((category) => category.selectable)}
       />
       <ImportHistory imports={imports} />
     </main>

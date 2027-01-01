@@ -30,6 +30,7 @@ export const transactionInputSchema = z
     accountId: z.string().trim().min(1, "Compte requis").max(64),
     toAccountId: optionalId,
     categoryId: optionalId,
+    projectId: optionalId,
   })
   .superRefine((input, ctx) => {
     for (const issue of checkTransactionShape(input)) {

@@ -72,6 +72,8 @@ model Category {
   user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   name       String
   kind       CategoryKind
+  /// Default category it comes from (DefaultCategoryKey): still recognised by the imports once renamed.
+  defaultKey String?
   color      String       @default("#64748b")
   icon       String?
   sortOrder  Int          @default(0)
@@ -88,6 +90,25 @@ model Category {
   @@unique([userId, kind, parentId, name])
   @@index([parentId])
   @@map("finances_category")
+}
+
+/// Occasion gathering operations of any category and any month ("Noël 2026", "Vacances en Italie").
+model Project {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  color      String    @default("#64748b")
+  icon       String?
+  /// Finished: no longer offered when entering an operation, its page stays.
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@map("finances_project")
 }
 
 model Transaction {
@@ -114,6 +135,9 @@ model Transaction {
   /// Required for EXPENSE / INCOME, null for TRANSFER.
   categoryId      String?
   category        Category?         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  /// Optional occasion ("Noël 2026"), on top of the category; never on a TRANSFER.
+  projectId       String?
+  project         Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
   recurringRuleId String?
   recurringRule   RecurringRule?    @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
   occurrenceDate  DateTime?         @db.Date
@@ -131,6 +155,7 @@ model Transaction {
   @@index([accountId, date])
   @@index([toAccountId, date])
   @@index([categoryId])
+  @@index([projectId])
   @@index([labelKey])
   @@map("finances_transaction")
 }

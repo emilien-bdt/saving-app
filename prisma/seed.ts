@@ -31,8 +31,10 @@ async function main(): Promise<void> {
     const sortOrder = siblingCount.get(parentId ?? "root") ?? 0;
     siblingCount.set(parentId ?? "root", sortOrder + 1);
 
-    const existing = await db.category.findFirst({ where: { userId, name: category.name, kind: category.kind, parentId } });
-    const id = existing?.id ?? (await db.category.create({ data: { ...category, userId, parentId, sortOrder } })).id;
+    const existing = await db.category.findFirst({
+      where: { userId, OR: [{ defaultKey: key }, { name: category.name, kind: category.kind, parentId }] },
+    });
+    const id = existing?.id ?? (await db.category.create({ data: { ...category, defaultKey: key, userId, parentId, sortOrder } })).id;
     ids.set(key, id);
   }
 

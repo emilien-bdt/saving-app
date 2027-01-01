@@ -2,6 +2,7 @@ import { normalizeLabel } from "../../domain/labels";
 import type { LabelSuggestion } from "../../domain/suggestions";
 import type { CategoryKind } from "../../domain/types";
 
+/** `name`: that of the default category when it was renamed in the app (the rules below go by those names). */
 export type ImportCategory = { id: string; name: string; kind: CategoryKind; archived: boolean };
 
 /** How the category of an imported operation was chosen (shown in the preview). */

@@ -26,6 +26,7 @@ describe("transactionInputSchema", () => {
       accountId: "cc",
       toAccountId: null,
       categoryId: "courses",
+      projectId: null,
     });
   });
 
@@ -43,6 +44,7 @@ describe("transactionInputSchema", () => {
     [{ categoryId: null }, "categoryId"],
     [{ type: "TRANSFER", toAccountId: "cc", categoryId: null }, "toAccountId"],
     [{ type: "TRANSFER", toAccountId: "la" }, "categoryId"],
+    [{ type: "TRANSFER", toAccountId: "la", categoryId: null, projectId: "noel" }, "projectId"],
   ])("rejects %j on %s", (overrides, field) => {
     const result = transactionInputSchema.safeParse({ ...base, ...overrides });
     expect(result.success).toBe(false);

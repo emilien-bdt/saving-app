@@ -9,6 +9,7 @@ export type TransactionItem = ListTransaction & {
   note: string | null;
   accountId: string;
   toAccountId: string | null;
+  projectId?: string | null;
   /** Computed by the app (daily interest): read-only, not stored. */
   computed?: boolean;
 };
@@ -33,14 +34,35 @@ export type CategoryOption = {
   parentName: string | null;
   archived: boolean;
   hasChildren: boolean;
+  /** Offered for an operation (see isSelectableCategory). */
+  selectable: boolean;
+  /** Name of the default category it comes from, when renamed since. */
+  defaultName: string | null;
   usageCount: number;
+};
+
+/** Occasion an operation can be filed in, on top of its category (« Noël 2026 »). */
+export type ProjectOption = {
+  id: string;
+  name: string;
+  color: string;
+  icon: string | null;
+  /** Finished. */
+  archived: boolean;
 };
 
 export type TransactionFormOptions = {
   accounts: AccountOption[];
   categories: CategoryOption[];
+  projects: ProjectOption[];
   suggestions: LabelSuggestion[];
   defaultAccountId: string | null;
+};
+
+export type CategorySettingsItem = Omit<CategoryOption, "usageCount" | "hasChildren" | "selectable" | "defaultName"> & {
+  /** Transactions and recurring rules using the category itself. */
+  usageCount: number;
+  canDelete: boolean;
 };
 
 export type AccountSettingsItem = {

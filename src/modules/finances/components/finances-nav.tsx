@@ -11,9 +11,10 @@ import { TransactionEditor } from "./transaction-editor";
 const LINKS: ModuleNavLink[] = [
   { href: "/finances", label: "Mes comptes", exact: true },
   { href: "/finances/analyse", label: "Analyse" },
+  { href: "/finances/projets", label: "Projets" },
 ];
 
-/** Module frame (large title, Mes comptes · Analyse, ⚙︎) + « Saisir » (quick transaction sheet) on every page. */
+/** Module frame (large title, Mes comptes · Analyse · Projets, ⚙︎) + « Saisir » (quick transaction sheet) on every page. */
 export function FinancesNav({ apps, options }: { apps: readonly NavApp[]; options: TransactionFormOptions }) {
   const [editorKey, setEditorKey] = useState<number | null>(null);
   // Mes comptes and Analyse use the whole width of a computer screen; settings and import stay narrow.

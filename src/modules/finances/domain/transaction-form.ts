@@ -15,6 +15,7 @@ export type TransactionFormValues = {
   accountId: string;
   toAccountId: string | null;
   categoryId: string | null;
+  projectId: string | null;
   status: TransactionStatus;
 };
 
@@ -28,6 +29,7 @@ export type EditableTransaction = {
   accountId: string;
   toAccountId: string | null;
   categoryId: string | null;
+  projectId?: string | null;
   status: TransactionStatus;
 };
 
@@ -49,6 +51,7 @@ export function emptyFormValues(defaults: { date: string; accountId: string }): 
     accountId: defaults.accountId,
     toAccountId: null,
     categoryId: null,
+    projectId: null,
     status: "CLEARED",
   };
 }
@@ -64,6 +67,7 @@ export function formValuesFromTransaction(transaction: EditableTransaction): Tra
     accountId: transaction.accountId,
     toAccountId: transaction.toAccountId,
     categoryId: transaction.categoryId,
+    projectId: transaction.projectId ?? null,
     status: transaction.status,
   };
 }
@@ -98,7 +102,7 @@ export function changeDate(values: TransactionFormValues, date: string): Transac
   return { ...values, date, dayUnknown: values.dayUnknown && date === values.date };
 }
 
-/** "Ajouter et continuer": keeps the context (type, date, account, status), clears the rest. */
+/** "Ajouter et continuer": keeps the context (type, date, account, project, status), clears the rest. */
 export function valuesForNextEntry(values: TransactionFormValues): TransactionFormValues {
   return { ...values, amount: "", label: "", note: "", categoryId: null };
 }
@@ -117,6 +121,7 @@ export function formValuesToInput(values: TransactionFormValues): TransactionInp
     accountId: values.accountId,
     toAccountId: isTransfer ? values.toAccountId : null,
     categoryId: isTransfer ? null : values.categoryId,
+    projectId: isTransfer ? null : values.projectId,
   };
 }
 

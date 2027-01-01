@@ -6,7 +6,7 @@ import { deleteAccount, saveAccount, setAccountArchived } from "../../actions/ac
 import { ACCOUNT_ICON_NAMES, PRESET_COLORS } from "../../domain/icons";
 import type { AccountKind } from "../../schemas/account";
 import type { AccountSettingsItem } from "../../view-models";
-import { CategoryIcon } from "../category-icon";
+import { AppearanceFields } from "../appearance-fields";
 import { InterestRatesEditor } from "./interest-rates-editor";
 import { Sheet } from "@/shared/ui/sheet";
 
@@ -38,7 +38,7 @@ export function AccountEditor({ account, initial, accounts, onClose }: Props) {
   const isNew = account === null;
   const [name, setName] = useState(account?.name ?? "");
   const [kind, setKind] = useState<AccountKind>(account ? kindOf(account) : (initial?.kind ?? "SAVINGS"));
-  const [color, setColor] = useState(account?.color ?? PRESET_COLORS[0]);
+  const [color, setColor] = useState<string>(account?.color ?? PRESET_COLORS[0]);
   const [icon, setIcon] = useState<string | null>(account?.icon ?? null);
   const hasPockets = account ? accounts.some((candidate) => candidate.parentId === account.id) : false;
   const parents = accounts.filter(
@@ -134,50 +134,7 @@ export function AccountEditor({ account, initial, accounts, onClose }: Props) {
           <FieldError message={errors.parentId} />
         )}
 
-        <fieldset>
-          <legend className="mb-1.5 px-1 text-[13px] font-medium text-muted-foreground">Couleur</legend>
-          <div className="flex flex-wrap gap-2">
-            {PRESET_COLORS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                aria-label={preset}
-                aria-pressed={color === preset}
-                onClick={() => setColor(preset)}
-                className="size-8 rounded-full ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-foreground"
-                style={{ backgroundColor: preset }}
-              />
-            ))}
-            <input
-              type="color"
-              aria-label="Autre couleur"
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
-              className="size-8 cursor-pointer rounded-full border bg-transparent"
-            />
-          </div>
-          <FieldError message={errors.color} />
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-1.5 px-1 text-[13px] font-medium text-muted-foreground">Icône</legend>
-          <div className="flex flex-wrap gap-2">
-            {ACCOUNT_ICON_NAMES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-label={name}
-                aria-pressed={icon === name}
-                onClick={() => setIcon(icon === name ? null : name)}
-                className="inline-flex size-10 items-center justify-center rounded-full bg-muted aria-pressed:text-white"
-                style={icon === name ? { backgroundColor: color } : undefined}
-              >
-                <CategoryIcon icon={name} className="size-4" />
-              </button>
-            ))}
-          </div>
-          <FieldError message={errors.icon} />
-        </fieldset>
+        <AppearanceFields color={color} onColor={setColor} icon={icon} onIcon={setIcon} icons={ACCOUNT_ICON_NAMES} errors={errors} />
 
         {isNew ? (
           <p className="text-sm text-muted-foreground">
