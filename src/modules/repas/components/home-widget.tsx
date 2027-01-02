@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+import { requireSession } from "@/shared/auth/server";
 import { todayIso } from "@/shared/lib/today";
 import { getMealsBetween, toView } from "../data/meals";
 import { getShoppingData } from "../data/shopping";
@@ -43,11 +44,12 @@ function MealLine({ when, meal }: { when: string; meal: MealView | null }) {
 
 /** Home widget (blackboard on the fridge): today's lunch and dinner, tomorrow's dinner, and how much of the week is planned. */
 export async function RepasHomeWidget(): Promise<ReactNode> {
+  const scope = await requireSession();
   const todayIsoValue = todayIso();
   const today = parseIsoDate(todayIsoValue) ?? new Date();
   const monday = mondayOf(today);
   const rows = await getMealsBetween(monday, addDays(monday, 7));
-  const meals = rows.map(toView);
+  const meals = rows.map((row) => toView(row, scope));
   const find = (dateIso: string, slot: "LUNCH" | "DINNER") => meals.find((meal) => meal.dateIso === dateIso && meal.slot === slot) ?? null;
   const tomorrowIso = toIsoDate(addDays(today, 1));
   const week = meals.filter((meal) => meal.dateIso <= toIsoDate(addDays(monday, 6)));

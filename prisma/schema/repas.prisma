@@ -35,6 +35,9 @@ model RepasDish {
   key       String
   /// Archived dishes are never proposed by the generator.
   archived  Boolean     @default(false)
+  /// Recipe this dish was added from (« Mettre au menu »).
+  recipeId  String?
+  recipe    RepasRecipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
   meals       RepasMeal[]
@@ -42,6 +45,7 @@ model RepasDish {
   photo       RepasDishPhoto?
 
   @@unique([householdId, key])
+  @@index([recipeId])
   @@map("repas_dish")
 }
 
@@ -191,4 +195,97 @@ model RepasShoppingItem {
   @@index([householdId, weekStart])
   @@index([ingredientId])
   @@map("repas_shopping_item")
+}
+
+enum RepasRecipeType {
+  STARTER
+  MAIN
+  DESSERT
+  OTHER
+}
+
+enum RepasRecipeDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RepasRecipeUnit {
+  PIECE
+  G
+  ML
+  /// Cuillère à soupe (15 ml), cuillère à café (5 ml).
+  TBSP
+  TSP
+  PINCH
+}
+
+/// A recipe belongs to its author (not to a household): it is visible to the author's
+/// current household, to every member when `shared`, and to anyone holding the public
+/// link while `publicToken` is set. Only the author changes it.
+model RepasRecipe {
+  id           String                @id @default(cuid())
+  authorId     String
+  author       User                  @relation("RepasRecipeAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  title        String
+  type         RepasRecipeType       @default(MAIN)
+  difficulty   RepasRecipeDifficulty @default(EASY)
+  servings     Int
+  prepMinutes  Int?
+  cookMinutes  Int?
+  vegetarian   Boolean               @default(false)
+  glutenFree   Boolean               @default(false)
+  lactoseFree  Boolean               @default(false)
+  steps        String[]
+  shared       Boolean               @default(false)
+  /// Random secret of the public link, kept readable so the author can copy it again; null = no link.
+  publicToken  String?               @unique
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  ingredients  RepasRecipeIngredient[]
+  photo        RepasRecipePhoto?
+  favorites    RepasRecipeFavorite[]
+  dishes       RepasDish[]
+
+  @@index([authorId])
+  @@map("repas_recipe")
+}
+
+/// Written as in the recipe, for `servings` people (independent of the households' ingredient catalogues).
+model RepasRecipeIngredient {
+  id        String          @id @default(cuid())
+  recipeId  String
+  recipe    RepasRecipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name      String
+  /// null = no quantity ("sel, poivre").
+  amount    Decimal?        @db.Decimal(9, 2)
+  unit      RepasRecipeUnit @default(PIECE)
+  sortOrder Int             @default(0)
+
+  @@index([recipeId])
+  @@map("repas_recipe_ingredient")
+}
+
+/// Same rules as RepasDishPhoto.
+model RepasRecipePhoto {
+  recipeId  String      @id
+  recipe    RepasRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  mimeType  String
+  data      Bytes
+  updatedAt DateTime    @updatedAt
+
+  @@map("repas_recipe_photo")
+}
+
+/// Favourites are personal.
+model RepasRecipeFavorite {
+  userId    String
+  user      User        @relation("RepasRecipeFavorites", fields: [userId], references: [id], onDelete: Cascade)
+  recipeId  String
+  recipe    RepasRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([userId, recipeId])
+  @@index([recipeId])
+  @@map("repas_recipe_favorite")
 }

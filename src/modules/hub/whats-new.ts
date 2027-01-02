@@ -20,6 +20,33 @@ export type Release = {
 
 export const releases: readonly Release[] = [
   {
+    version: "1.4",
+    date: "2027-01-02",
+    headline: "Vos recettes, à cuisiner et à partager",
+    notes: [
+      {
+        moduleId: "repas",
+        title: "Un carnet de recettes",
+        text: "Nouvel onglet Recettes : photo, temps, ingrédients, étapes. Collez une liste d'ingrédients d'un coup, et changez le nombre de personnes : les quantités suivent.",
+      },
+      {
+        moduleId: "repas",
+        title: "Filtres et favoris",
+        text: "Cherchez par nom ou par ingrédient, filtrez par type, temps, difficulté ou régime, et touchez le cœur pour retrouver vos préférées.",
+      },
+      {
+        moduleId: "repas",
+        title: "De la recette au menu",
+        text: "« Mettre au menu » place la recette dans la semaine et ajoute ses ingrédients aux courses. « Cuisiner » affiche une étape à la fois, en grand, avec un minuteur.",
+      },
+      {
+        moduleId: "repas",
+        title: "Partager une recette",
+        text: "Une recette est visible par votre foyer. Vous pouvez la partager avec tous les membres, ou créer un lien public à envoyer à quelqu'un qui n'a pas de compte, désactivable à tout moment.",
+      },
+    ],
+  },
+  {
     version: "1.3",
     date: "2027-01-02",
     headline: "Catégories à votre main, projets, dépenses partagées",

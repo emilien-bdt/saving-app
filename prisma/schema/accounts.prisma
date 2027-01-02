@@ -52,6 +52,8 @@ model User {
   todoListGroups      TodoListGroup[]
   todoMyDay           TodoMyDay[]
   todoPushSubscriptions TodoPushSubscription[]
+  repasRecipes        RepasRecipe[]   @relation("RepasRecipeAuthor")
+  repasRecipeFavorites RepasRecipeFavorite[] @relation("RepasRecipeFavorites")
 
   @@index([householdId])
   @@map("account_user")

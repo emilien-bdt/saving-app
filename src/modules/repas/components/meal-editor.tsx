@@ -1,6 +1,7 @@
 "use client";
 
-import { Lock, LockOpen, Trash2 } from "lucide-react";
+import { BookOpen, Lock, LockOpen, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { clearMeal, saveMeal } from "../actions/meals";
 import type { MealKind } from "../domain/grid";
@@ -233,6 +234,13 @@ export function MealEditor({ dateIso, slot, pickSlot = false, meal, dishes, side
             </fieldset>
           </div>
         )}
+
+        {meal?.recipeId && values.kind !== "OUT" && values.dishName.trim() === meal.dishName ? (
+          <Link href={`/repas/recettes/${meal.recipeId}`} className={`${look.btn} ${look.btnPlain} justify-self-start text-sm`}>
+            <BookOpen className="size-4" aria-hidden />
+            Voir la recette
+          </Link>
+        ) : null}
 
         {meal?.dishId && meal.dishName && values.kind !== "OUT" && values.dishName.trim() === meal.dishName ? (
           <DishPhotoPicker key={meal.dishId} dishId={meal.dishId} dishName={meal.dishName} photoUrl={meal.photoUrl} />
