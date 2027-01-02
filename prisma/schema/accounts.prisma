@@ -45,6 +45,7 @@ model User {
   financeTransactions Transaction[]
   recurringRules      RecurringRule[]
   importBatches       ImportBatch[]
+  financeShare        Share?
   todoLists           TodoList[]
   todoTasks           TodoTask[]      @relation("TodoTaskCreator")
   todoAssignedTasks   TodoTask[]      @relation("TodoAssignee")

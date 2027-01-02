@@ -86,6 +86,7 @@ model Category {
 
   transactions   Transaction[]
   recurringRules RecurringRule[]
+  shareRules     ShareRule[]
 
   @@unique([userId, kind, parentId, name])
   @@index([parentId])
@@ -147,6 +148,8 @@ model Transaction {
   /// Excel: source position (file/sheet/cell/index); bank CSV: « revolut:<hash> » / « boursobank:<hash> » of the statement row
   /// (also set on a manual entry recognised in a statement). Makes re-imports idempotent.
   importRef       String?           @unique
+  /// Already counted in a repayment of the shared expenses.
+  shareSettlement ShareSettlement?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -219,4 +222,67 @@ model ImportBatch {
 
   @@index([userId])
   @@map("finances_import_batch")
+}
+
+/// Expenses shared half and half with someone (« Partagé avec … », bottom of Analyse): one person per user.
+model Share {
+  id          String           @id @default(cuid())
+  userId      String           @unique
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partnerName String
+  /// Expenses before this date are never counted.
+  startDate   DateTime         @db.Date
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  rules       ShareRule[]
+  repayments  ShareRepayment[]
+
+  @@map("finances_share")
+}
+
+/// What is shared: a whole category, or one merchant (labelKey). A merchant rule wins over its category;
+/// shared = false leaves a merchant out of a shared category. Exactly one target (CHECK).
+model ShareRule {
+  id         String    @id @default(cuid())
+  shareId    String
+  share      Share     @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  labelKey   String?
+  shared     Boolean   @default(true)
+  /// Ticked after a repayment: only counts from the day after it. null = from Share.startDate.
+  since      DateTime? @db.Date
+  createdAt  DateTime  @default(now())
+
+  @@unique([shareId, categoryId])
+  @@unique([shareId, labelKey])
+  @@index([categoryId])
+  @@map("finances_share_rule")
+}
+
+/// A repayment settles the shared expenses counted that day: dueCents = their half, frozen.
+/// Balance = sum(dueCents) − sum(amountCents) + half of the expenses not settled yet.
+model ShareRepayment {
+  id          String            @id @default(cuid())
+  shareId     String
+  share       Share             @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  date        DateTime          @db.Date
+  amountCents Int
+  dueCents    Int
+  createdAt   DateTime          @default(now())
+  settlements ShareSettlement[]
+
+  @@index([shareId, date])
+  @@map("finances_share_repayment")
+}
+
+/// Expense counted in a repayment (deleting the repayment makes it due again).
+model ShareSettlement {
+  transactionId String         @id
+  transaction   Transaction    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  repaymentId   String
+  repayment     ShareRepayment @relation(fields: [repaymentId], references: [id], onDelete: Cascade)
+
+  @@index([repaymentId])
+  @@map("finances_share_settlement")
 }

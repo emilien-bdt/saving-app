@@ -95,6 +95,10 @@
 - **Derniers imports** : « Annuler » supprime les opérations ajoutées par cet import (les saisies reconnues restent pointées).
 - Fichier lu en UTF-8, sinon Windows-1252.
 
+### Dépenses partagées — `/finances/analyse/partage`
+- Dernière ligne d'Analyse, sans montant. Première ouverture : prénom et date de début, puis cases à cocher (catégorie entière ou dépense précise, recherche, enregistré à chaque appui).
+- Sa moitié depuis le dernier remboursement, détail dépliable par catégorie ou libellé, « … a remboursé » (tout ou partie, date), remboursements supprimables ; prénom, date de début et arrêt du partage sous les cases.
+
 ### Paramètres — `/finances/parametres`
 - **Comptes** : ajouter un compte (courant, épargne) ou un pocket, renommer, couleur, icône, archiver / désarchiver, supprimer s'il n'a jamais servi, ordre ↑↓. Un nouveau compte démarre à 0 €.
 - **Intérêts journaliers** (comptes d'épargne) : historique des taux « à partir du », ajout ou suppression même dans le passé ; taux en cours affiché dans la liste.
@@ -219,3 +223,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 1.2 | — | **Version 1.2** : fusion des PR 6 et 7, fenêtre « Dépense » de l'Accueil au style Cockpit, nouveautés 1.2, « Il y a 3 j » ne se coupe plus avant le « j » sur les post-it |
 | 29 | — | Nouveau logo : bouée rouge et blanche sur bleu nuit (icône iPhone, onglet, app installée), à la place de l'étoile |
 | 30 | — | Finances : catégories modifiables (Paramètres et pendant la saisie), projets (« Noël 2026 »), rangement de plusieurs opérations d'un coup ; migration additive `20270102000000_finances_projects` |
+| 31 | — | Finances : dépenses partagées 50/50 (ligne en bas d'Analyse, cases à cocher, remboursements), migration additive `20270102010000_finances_share` |
