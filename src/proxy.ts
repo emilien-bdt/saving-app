@@ -8,8 +8,8 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const authenticated = token ? (await verifySessionToken(token, getAuthConfig().sessionSecret)) !== null : false;
 
-  // Invitation links (sign-up, password reset) work without an account.
-  if (pathname.startsWith("/invitation/")) return NextResponse.next();
+  // Invitation links (sign-up, password reset) and public recipe links work without an account.
+  if (pathname.startsWith("/invitation/") || pathname.startsWith("/recette/")) return NextResponse.next();
   // The login page itself sends signed-in users home (it can check that the account is still active).
   if (pathname === "/login") return NextResponse.next();
   if (authenticated) return NextResponse.next();
@@ -20,6 +20,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Public assets: Next internals, icons and the PWA manifest (iOS fetches it without cookies).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|icons/|apple-icon|manifest.webmanifest|sw.js).*)"],
+  // Public assets: Next internals, icons, fonts (public recipe page) and the PWA manifest (iOS fetches it without cookies).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|icons/|fonts/|apple-icon|manifest.webmanifest|sw.js).*)"],
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -310,6 +311,11 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
             >
               <Trash2 className="size-3.5" aria-hidden />
             </button>
+            {meal.recipeId ? (
+              <Link href={`/repas/recettes/${meal.recipeId}`} aria-label={`${label} : voir la recette`} title="Voir la recette" className={`${look.iconBtn} ${look.iconBtnSm}`}>
+                <BookOpen className="size-3.5" aria-hidden />
+              </Link>
+            ) : null}
             <span className="ml-auto">{grip(key, meal)}</span>
           </div>
         </div>
@@ -383,6 +389,12 @@ export function WeekBoard({ week, title, previousWeek, nextWeek, days, dayBefore
                       Valider
                     </button>
                   </div>
+                ) : null}
+                {meal.recipeId ? (
+                  <Link href={`/repas/recettes/${meal.recipeId}`} className={`${look.btn} ${look.btnPlain} mt-3 h-11! w-full`}>
+                    <BookOpen className="size-4" aria-hidden />
+                    Voir la recette
+                  </Link>
                 ) : null}
                 <div className="mt-2 flex items-center justify-between">
                   {grip(key, meal, "Déplacer")}

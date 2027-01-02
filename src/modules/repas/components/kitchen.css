@@ -231,3 +231,36 @@
     transition: none;
   }
 }
+
+/* Round button laid on a photo (recipes). */
+.kitchen-on-photo {
+  position: relative;
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.25);
+}
+.kitchen-on-photo::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.kitchen-on-photo:active {
+  transform: scale(0.94);
+}
+
+/* Main button kept at the bottom of a long sheet (covers the sheet's own bottom padding). */
+.kitchen-sheet-bar {
+  --sheet-pad: max(1.25rem, env(safe-area-inset-bottom));
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-pad));
+  margin: 0 -1rem calc(-1 * var(--sheet-pad));
+  padding: 0.75rem 1rem var(--sheet-pad);
+  background: var(--card);
+}

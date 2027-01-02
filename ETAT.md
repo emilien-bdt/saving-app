@@ -1,19 +1,19 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 02/01/2027, **version 1.3** : catégories modifiables, projets, dépenses partagées).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 02/01/2027, **version 1.4** : recettes).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
 
 | | |
 |---|---|
-| Modules en service | **Accueil** (menu + tableau de bord), **Finances**, **To do**, **Repas** (grille, génération, plats et accompagnements, ingrédients, liste de courses) |
+| Modules en service | **Accueil** (menu + tableau de bord), **Finances**, **To do**, **Repas** (grille, génération, plats et accompagnements, ingrédients, liste de courses, recettes) |
 | Environnement | **En ligne** : https://save.emilienbourdet.fr (VPS OVH, compose principal de `/Serveur OVH - minecraft`, dossier `save` = clone git) ; mise à jour = `git pull` + `docker compose up -d --build save-migrate save-app` (voir `deploy/README.md`). Local (`npm run dev`) = tests uniquement. |
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Version | **1.3** (02/01/2027, `package.json`) : rassemble les PR 10 (catégories modifiables et projets) et 11 (dépenses partagées) ; nouveautés dans `src/modules/hub/whats-new.ts`. 1.2 (24/12/2026) : PR 6 et 7 ; 1.1 (21/12/2026) : PR 1 à 4 |
-| Tests | 350 tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.4** (02/01/2027, `package.json`) : recettes ; nouveautés dans `src/modules/hub/whats-new.ts`. 1.3 (02/01/2027) : rassemble les PR 10 (catégories modifiables et projets) et 11 (dépenses partagées). 1.2 (24/12/2026) : PR 6 et 7 ; 1.1 (21/12/2026) : PR 1 à 4 |
+| Tests | 387 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -38,7 +38,7 @@
 ### Navigation
 - Finances : **Mes comptes · Analyse** + ⚙︎ Paramètres, bouton **+ Saisir** sur toutes les pages.
 - To do : listes à gauche (iPhone : écran des listes), **Ajouter une tâche** dans chaque liste.
-- Repas : **Semaine · Plats** + ⚙︎ Paramètres, bouton **+ Repas** (les courses sont sous la semaine).
+- Repas : **Semaine · Plats · Recettes** + ⚙︎ Paramètres, bouton **+ Repas** (**+ Recette** dans Recettes) (les courses sont sous la semaine).
 
 ### Finances — style « Cockpit » (23/12/2026, à valider sur l'iPhone)
 - Palette propre au module, claire ou sombre selon l'appareil, montants en chiffres d'instrument (`components/cockpit.css`) ; aucune donnée touchée.
@@ -131,6 +131,7 @@
 - **Plats** (`/repas/plats`) : recherche, filtres (à compléter, doublons probables, archivés), fusion en un geste, éditeur (nom, ingrédients pour un repas à 2 avec quantité / unité / rayon du drive, archiver, fusionner, supprimer si jamais mangé). Ingrédients pré-remplis d'après les courses des Excel (« suggéré » à valider).
 - Repas = plat (facultatif) + **accompagnements** (chips, salade, concombre, feta…, liste dans Repas › Paramètres) ; la génération propose les accompagnements habituels du plat ; « Ce n'est pas un plat » dans Plats.
 - **Courses** (sous la semaine, sur la même page `/repas?semaine=` ; `/repas/courses` redirige vers `/repas#courses`) : section « Courses » sous la grille (ordinateur), repliable sous le jour choisi (iPhone, ouverte par la carte Courses de l'Accueil) ; recalculée dès qu'un repas change ; liste calculée depuis les repas (1 repas + 1 par reste prévu, quantités additionnées, arrondi au conditionnement, accompagnements par repas), basiques d'un geste (liste dans Repas › Paramètres), ajout manuel, rangée par rayon du drive, cochable, quantité modifiable, « déjà au placard », lien de recherche Courses U, copier / partager ; affichage compact. Widget Accueil : articles à acheter.
+- **Recettes** (`/repas/recettes`) : cartes avec photo, recherche (nom, ingrédient, auteur), filtres (favorites, mes recettes, type, temps, difficulté, régime) et tri gardés au retour d'une fiche ; fiche plein écran sur iPhone, quantités selon le nombre de personnes ; création en une fenêtre (coller une liste d'ingrédients ou d'étapes, brouillon gardé sur l'appareil) ; « Mettre au menu » (14 jours à venir, plat et ingrédients ajoutés au foyer) ; « Cuisiner » (une étape par écran, minuteur, écran allumé) ; partage avec tous les membres et / ou lien public `/recette/<jeton>` désactivable. « Voir la recette » depuis un repas de la semaine.
 - Import des menus Excel : `npm run import:repas -- --replace ~/Documents/Ressources/Autres/Repas/*.xlsx` (48 fichiers → 47 semaines, 524 repas, 190 plats, 126 plats avec ingrédients suggérés) ; formats `repas-JJ-MM-AA` et `planning-menu-JJ-MM`.
 - ⚠️ Rendu pas encore validé à l'écran.
 
@@ -225,3 +226,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 30 | — | Finances : catégories modifiables (Paramètres et pendant la saisie), projets (« Noël 2026 »), rangement de plusieurs opérations d'un coup ; migration additive `20270102000000_finances_projects` |
 | 31 | — | Finances : dépenses partagées 50/50 (ligne en bas d'Analyse, cases à cocher, remboursements), migration additive `20270102010000_finances_share` |
 | 1.3 | — | **Version 1.3** : fusion des PR 10 et 11 (migrations `20270102000000_finances_projects` puis `20270102010000_finances_share`, vérifiées ensemble sur une base remplie : opérations, comptes et catégories identiques), nouveautés 1.3 |
+| 32 / 1.4 | — | **Version 1.4** : recettes dans Repas (liste, filtres, favoris, création, mise au menu, mode cuisine, partage entre membres et lien public), migration additive `20270102180000_repas_recipes` |

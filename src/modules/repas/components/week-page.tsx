@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 /** The week's grid, then its shopping list (?semaine=AAAA-Wss, current week by default). */
 export async function WeekPage({ searchParams }: Props) {
-  await requireSession();
+  const scope = await requireSession();
   const params = await searchParams;
   const today = todayIso();
   const param = typeof params.semaine === "string" ? params.semaine : null;
@@ -29,7 +29,7 @@ export async function WeekPage({ searchParams }: Props) {
   ]);
   const lines = buildShoppingList(shopping.meals, shopping.recipes, shopping.ingredients, shopping.stored);
   const title = weekTitle(toIsoDate(monday), toIsoDate(addDays(monday, 6)));
-  const meals = rows.map(toView);
+  const meals = rows.map((row) => toView(row, scope));
   const find = (dateIso: string, slot: "LUNCH" | "DINNER") => meals.find((meal) => meal.dateIso === dateIso && meal.slot === slot) ?? null;
 
   const days: DayView[] = weekDays(monday).map((date) => {

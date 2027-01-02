@@ -41,6 +41,7 @@ const AISLE_RULES: readonly [RegExp, Aisle][] = [
   [/\b(pate (brisee|feuilletee|sablee|a pizza)|pates feuilletees|chair a saucisse)\b/, "CHARCUTERIE_TRAITEUR"],
   [/\b(saucisse fumee|lardon|jambon|chorizo|bacon|rillette|cordons? bleus?|gnocchi|tortellini|ravioli|pates fraiches|knack)/, "CHARCUTERIE_TRAITEUR"],
   [/\b(sauces? tomates?|concentre de tomates?|coulis)\b/, "EPICERIE_SALEE"],
+  [/\b(lait|creme) de coco\b/, "EPICERIE_SALEE"],
   [/\b(pommes? de terre|patates? douces?|petits? pois)\b/, "FRUITS_LEGUMES"],
   [/\b(boeuf|steak|steack|viande|poulet|hampe|echine|porc|merguez|saucisse|poisson|saumon|dinde|veau|agneau|cote|filet|escalope|piece de)/, "BOUCHERIE_POISSON"],
   [/\b(lait|beurre|creme|oeuf|fromage|gruyere|emmental|mozza|parmesan|feta|yaourt|raclette|comte|chevre|chaource|chausse|reblochon|camembert)/, "CREMERIE"],

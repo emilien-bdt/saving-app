@@ -3,6 +3,7 @@ import { db } from "@/shared/lib/db";
 import type { HistoryMeal, Proposal } from "../domain/generator";
 import type { MealCell, MealKind, MealStatus, SlotChange } from "../domain/grid";
 import { type MealSlot, type SlotRef, addDays, toIsoDate } from "../domain/week";
+import { canOpenRecipe, type RecipeAccess, type RecipeViewer } from "../domain/recipe-access";
 import type { MealView } from "../view-models";
 import { dishPhotoUrl } from "./photos";
 
@@ -14,7 +15,13 @@ const mealSelect = {
   label: true,
   note: true,
   status: true,
-  dish: { select: { name: true, photo: { select: { updatedAt: true } } } },
+  dish: {
+    select: {
+      name: true,
+      photo: { select: { updatedAt: true } },
+      recipe: { select: { id: true, authorId: true, shared: true, author: { select: { householdId: true, active: true } } } },
+    },
+  },
   sides: { orderBy: { sortOrder: "asc" }, select: { ingredient: { select: { id: true, name: true } } } },
 } as const;
 
@@ -26,7 +33,11 @@ export type MealRow = {
   label: string | null;
   note: string | null;
   status: MealStatus;
-  dish: { name: string; photo: { updatedAt: Date } | null } | null;
+  dish: {
+    name: string;
+    photo: { updatedAt: Date } | null;
+    recipe: (RecipeAccess & { id: string }) | null;
+  } | null;
   sides: { ingredient: { id: string; name: string } }[];
 };
 
@@ -35,7 +46,7 @@ export function toCell(row: MealRow): MealCell {
   return { ...row, sides: row.sides.map((side) => side.ingredient.id) };
 }
 
-export function toView(row: MealRow): MealView {
+export function toView(row: MealRow, viewer: RecipeViewer): MealView {
   return {
     dateIso: toIsoDate(row.date),
     slot: row.slot,
@@ -43,6 +54,7 @@ export function toView(row: MealRow): MealView {
     dishId: row.dishId,
     dishName: row.dish?.name ?? null,
     photoUrl: row.dishId && row.dish?.photo ? dishPhotoUrl(row.dishId, row.dish.photo.updatedAt) : null,
+    recipeId: row.dish?.recipe && canOpenRecipe(row.dish.recipe, viewer) ? row.dish.recipe.id : null,
     sides: row.sides.map((side) => side.ingredient),
     label: row.label,
     note: row.note,
