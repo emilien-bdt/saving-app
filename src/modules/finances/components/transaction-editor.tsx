@@ -1,7 +1,7 @@
 "use client";
 
 import { Delete } from "lucide-react";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { addDaysIso, todayIso } from "@/shared/lib/today";
 import { Button } from "@/shared/ui/button";
 import { deleteTransaction, saveTransaction } from "../actions/transactions";
@@ -20,7 +20,7 @@ import {
 } from "../domain/transaction-form";
 import type { TransactionType } from "../domain/types";
 import type { TransactionFormOptions, TransactionItem } from "../view-models";
-import { CategoryIcon } from "./category-icon";
+import { CategoryChips, ProjectChips } from "./choice-chips";
 import { Sheet } from "@/shared/ui/sheet";
 // Classes of the keypad; every rule is scoped, so the sheet can also be opened outside the Finances pages.
 import "./cockpit.css";
@@ -70,22 +70,10 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose, 
   const amountRef = useRef<HTMLInputElement>(null);
 
   const today = todayIso();
-  const keptIds = new Set([transaction?.accountId, transaction?.toAccountId, transaction?.categoryId]);
+  const keptIds = new Set([transaction?.accountId, transaction?.toAccountId]);
   const kindOf = (id: string) => options.categories.find((category) => category.id === id)?.kind;
 
   const accounts = options.accounts.filter((account) => !account.archived || keptIds.has(account.id));
-  const categoryChips = useMemo(
-    () =>
-      options.categories
-        .filter(
-          (category) =>
-            category.kind === values.type &&
-            !category.hasChildren &&
-            (!category.archived || category.id === values.categoryId),
-        )
-        .sort((a, b) => b.usageCount - a.usageCount || a.name.localeCompare(b.name, "fr")),
-    [options.categories, values.type, values.categoryId],
-  );
   const suggestions = labelFocused ? matchSuggestions(options.suggestions, values.label) : [];
 
   const set = (changes: Partial<TransactionFormValues>) => setValues((current) => ({ ...current, ...changes }));
@@ -250,26 +238,25 @@ export function TransactionEditor({ transaction, options, defaultDate, onClose, 
         ) : (
           <fieldset>
             <legend className="mb-1.5 px-1 text-[13px] font-medium text-muted-foreground">Catégorie</legend>
-            <div className="flex flex-wrap gap-2">
-              {categoryChips.map((category) => (
-                <button
-                  key={category.id}
-                  type="button"
-                  aria-pressed={values.categoryId === category.id}
-                  onClick={() => {
-                    set({ categoryId: category.id });
-                    setCategoryChosen(true);
-                  }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-[15px] aria-pressed:text-white"
-                  style={values.categoryId === category.id ? { backgroundColor: category.color } : undefined}
-                >
-                  <CategoryIcon icon={category.icon} className="size-4" />
-                  {/* « Courses, alimentation, repas travail » → « Courses »: the chips must fit a phone. */}
-                  <span title={category.name}>{category.name.split(",")[0]}</span>
-                </button>
-              ))}
-            </div>
+            <CategoryChips
+              categories={options.categories}
+              kind={values.type}
+              value={values.categoryId}
+              onChange={(categoryId) => {
+                set({ categoryId });
+                setCategoryChosen(true);
+              }}
+              onTyping={setTyping}
+            />
             <FieldError message={errors.categoryId} />
+          </fieldset>
+        )}
+
+        {values.type === "TRANSFER" ? null : (
+          <fieldset>
+            <legend className="mb-1.5 px-1 text-[13px] font-medium text-muted-foreground">Projet (facultatif)</legend>
+            <ProjectChips projects={options.projects} value={values.projectId} onChange={(projectId) => set({ projectId })} onTyping={setTyping} />
+            <FieldError message={errors.projectId} />
           </fieldset>
         )}
 

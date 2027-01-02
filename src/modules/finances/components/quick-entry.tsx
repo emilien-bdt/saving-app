@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { Ellipsis } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
 import { deleteTransaction, saveTransaction } from "../actions/transactions";
 import { matchSuggestions } from "../domain/suggestions";
 import {
@@ -13,6 +14,7 @@ import {
 } from "../domain/transaction-form";
 import type { TransactionFormOptions } from "../view-models";
 import { CategoryIcon } from "./category-icon";
+import { CategoryChips, ProjectChips } from "./choice-chips";
 
 type Props = {
   /** Day of the journal the line was opened on ("AAAA-MM-JJ"). */
@@ -43,7 +45,7 @@ export function QuickEntry({ dateIso, options, accountId, onClose, onMore, onMov
   );
   const [categoryChosen, setCategoryChosen] = useState(Boolean(draft?.categoryId));
   const [labelFocused, setLabelFocused] = useState(false);
-  const [panel, setPanel] = useState<"category" | "account" | null>(null);
+  const [panel, setPanel] = useState<"category" | "project" | "account" | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [added, setAdded] = useState<Added | null>(null);
   const [pending, startTransition] = useTransition();
@@ -53,15 +55,9 @@ export function QuickEntry({ dateIso, options, accountId, onClose, onMore, onMov
   const set = (changes: Partial<TransactionFormValues>) => setValues((current) => ({ ...current, ...changes }));
   const kindOf = (id: string) => options.categories.find((category) => category.id === id)?.kind;
 
-  const categories = useMemo(
-    () =>
-      options.categories
-        .filter((category) => category.kind === values.type && !category.hasChildren && !category.archived)
-        .sort((a, b) => b.usageCount - a.usageCount || a.name.localeCompare(b.name, "fr")),
-    [options.categories, values.type],
-  );
   const accounts = options.accounts.filter((account) => !account.archived);
   const category = options.categories.find((item) => item.id === values.categoryId);
+  const project = options.projects.find((item) => item.id === values.projectId);
   const account = accounts.find((item) => item.id === values.accountId);
   const suggestions = labelFocused ? matchSuggestions(options.suggestions, values.label, 6) : [];
   const isIncome = values.type === "INCOME";
@@ -176,14 +172,31 @@ export function QuickEntry({ dateIso, options, accountId, onClose, onMore, onMov
           </button>
           <button
             type="button"
+            aria-label={project ? `Projet : ${project.name}` : "Projet"}
+            aria-expanded={panel === "project"}
+            onClick={() => setPanel(panel === "project" ? null : "project")}
+            className={`${chip} shrink-0 max-sm:w-9 max-sm:justify-center max-sm:px-0 ${project ? "font-semibold text-white" : "text-muted-foreground"}`}
+            style={project ? { backgroundColor: project.color } : undefined}
+          >
+            <CategoryIcon icon={project ? project.icon : "folder"} className="size-4 shrink-0" />
+            <span className="hidden max-w-32 truncate sm:inline">{project?.name ?? "Projet"}</span>
+          </button>
+          <button
+            type="button"
             aria-expanded={panel === "account"}
             onClick={() => setPanel(panel === "account" ? null : "account")}
             className={`${chip} min-w-0`}
           >
             <span className="truncate">{account?.name ?? "Compte"}</span>
           </button>
-          <button type="button" onClick={() => onMore(values)} className={`${chip} shrink-0 text-muted-foreground`}>
-            Plus…
+          <button
+            type="button"
+            aria-label="Plus d'options"
+            onClick={() => onMore(values)}
+            className={`${chip} shrink-0 text-muted-foreground max-sm:w-9 max-sm:justify-center max-sm:px-0`}
+          >
+            <Ellipsis className="size-4 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">Plus…</span>
           </button>
           <button
             type="submit"
@@ -220,25 +233,29 @@ export function QuickEntry({ dateIso, options, accountId, onClose, onMore, onMov
       ) : null}
 
       {panel === "category" ? (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Catégorie">
-          {categories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={values.categoryId === item.id}
-              onClick={() => {
-                set({ categoryId: item.id });
-                setCategoryChosen(true);
-                setPanel(null);
-                (values.label.trim() === "" ? labelRef : amountRef).current?.focus();
-              }}
-              className={`${chip} shrink-0 aria-pressed:font-semibold aria-pressed:text-white`}
-              style={values.categoryId === item.id ? { backgroundColor: item.color } : undefined}
-            >
-              <CategoryIcon icon={item.icon} className="size-4" />
-              <span title={item.name}>{item.name.split(",")[0]}</span>
-            </button>
-          ))}
+        <CategoryChips
+          categories={options.categories}
+          kind={isIncome ? "INCOME" : "EXPENSE"}
+          value={values.categoryId}
+          onChange={(categoryId) => {
+            set({ categoryId });
+            setCategoryChosen(true);
+            setPanel(null);
+            (values.label.trim() === "" ? labelRef : amountRef).current?.focus();
+          }}
+        />
+      ) : panel === "project" ? (
+        <div className="space-y-1.5">
+          <p className="px-1 text-[13px] text-muted-foreground">Pour quelle occasion ? (facultatif)</p>
+          <ProjectChips
+            projects={options.projects}
+            value={values.projectId}
+            onChange={(projectId) => {
+              set({ projectId });
+              setPanel(null);
+              (values.label.trim() === "" ? labelRef : amountRef).current?.focus();
+            }}
+          />
         </div>
       ) : panel === "account" ? (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Compte">

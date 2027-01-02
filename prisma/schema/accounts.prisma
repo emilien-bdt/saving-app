@@ -41,9 +41,11 @@ model User {
   passwordResets      Invitation[]    @relation("InvitationTarget")
   financeAccounts     Account[]
   financeCategories   Category[]
+  financeProjects     Project[]
   financeTransactions Transaction[]
   recurringRules      RecurringRule[]
   importBatches       ImportBatch[]
+  financeShare        Share?
   todoLists           TodoList[]
   todoTasks           TodoTask[]      @relation("TodoTaskCreator")
   todoAssignedTasks   TodoTask[]      @relation("TodoAssignee")

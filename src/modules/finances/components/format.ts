@@ -44,3 +44,20 @@ export function formatDayShort(dateIso: string): string {
   const [year, month, day] = dateIso.split("-").map(Number);
   return format(new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1), "EEE d MMM", { locale: fr });
 }
+
+/** "2026-12" → "Décembre 2026". */
+export function formatMonthHeading(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  const text = `${monthName(number ?? 1)} ${year}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Months covered: "Décembre 2026", "Nov. – déc. 2026", "Déc. 2026 – janv. 2027". */
+export function formatPeriod(firstIso: string, lastIso: string): string {
+  const [first, last] = [firstIso.slice(0, 7), lastIso.slice(0, 7)];
+  if (first === last) return formatMonthHeading(first);
+  const [firstYear, lastYear] = [first.slice(0, 4), last.slice(0, 4)];
+  const short = (month: string) => monthName(Number(month.slice(5)), "short");
+  const text = `${short(first)}${firstYear === lastYear ? "" : ` ${firstYear}`} – ${short(last)} ${lastYear}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

@@ -52,10 +52,12 @@ async function ensureAccounts(tx: TransactionClient, plan: ImportPlan, userId: s
 }
 
 async function loadCategoryIds(tx: TransactionClient, userId: string): Promise<Record<DefaultCategoryKey, string>> {
-  const categories = await tx.category.findMany({ where: { userId }, select: { id: true, name: true, kind: true } });
+  const categories = await tx.category.findMany({ where: { userId }, select: { id: true, name: true, kind: true, defaultKey: true } });
   const ids: Partial<Record<DefaultCategoryKey, string>> = {};
   for (const definition of DEFAULT_CATEGORIES) {
-    const match = categories.find((category) => category.name === definition.name && category.kind === definition.kind);
+    const match =
+      categories.find((category) => category.defaultKey === definition.key) ??
+      categories.find((category) => category.name === definition.name && category.kind === definition.kind);
     if (!match) {
       throw new Error(`Catégorie « ${definition.name} » introuvable : lance d'abord \`npm run db:seed\``);
     }

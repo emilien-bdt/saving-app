@@ -64,8 +64,8 @@ export async function loadBankPlanContext(
     existing,
     suggestions,
     categories: categories
-      .filter((category) => !category.hasChildren)
-      .map((category) => ({ id: category.id, name: category.name, kind: category.kind, archived: category.archived })),
+      .filter((category) => category.selectable)
+      .map((category) => ({ id: category.id, name: category.defaultName ?? category.name, kind: category.kind, archived: category.archived })),
   };
 }
 

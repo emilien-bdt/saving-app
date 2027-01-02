@@ -17,11 +17,66 @@ export const ICON_NAMES = [
   "shapes",
   "shopping-cart",
   "utensils",
+  "folder",
+  "tree-pine",
+  "baby",
+  "heart-pulse",
+  "shirt",
+  "paw-print",
+  "dumbbell",
+  "gamepad",
+  "film",
+  "book",
+  "coffee",
+  "fuel",
+  "train",
+  "smartphone",
+  "wrench",
+  "sofa",
+  "scissors",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Icons offered for accounts and pockets (the first ones of the list). */
 export const ACCOUNT_ICON_NAMES: readonly IconName[] = ICON_NAMES.slice(0, 11);
+
+/** Read by screen readers in the icon pickers. */
+export const ICON_LABELS: Record<IconName, string> = {
+  wallet: "Portefeuille",
+  "piggy-bank": "Tirelire",
+  landmark: "Banque",
+  shield: "Bouclier",
+  house: "Maison",
+  car: "Voiture",
+  plane: "Avion",
+  gift: "Cadeau",
+  briefcase: "Travail",
+  "graduation-cap": "Études",
+  "credit-card": "Carte",
+  "hand-coins": "Argent reçu",
+  "party-popper": "Fête",
+  repeat: "Répétition",
+  shapes: "Divers",
+  "shopping-cart": "Courses",
+  utensils: "Repas",
+  folder: "Dossier",
+  "tree-pine": "Sapin",
+  baby: "Enfant",
+  "heart-pulse": "Santé",
+  shirt: "Vêtements",
+  "paw-print": "Animal",
+  dumbbell: "Sport",
+  gamepad: "Jeux",
+  film: "Cinéma",
+  book: "Livres",
+  coffee: "Café",
+  fuel: "Carburant",
+  train: "Train",
+  smartphone: "Téléphone",
+  wrench: "Travaux",
+  sofa: "Ameublement",
+  scissors: "Coiffeur",
+};
 
 /** Preset colors offered in the editors (any #rrggbb is accepted). */
 export const PRESET_COLORS = ["#2563eb", "#15803d", "#16a34a", "#0d9488", "#0891b2", "#9333ea", "#db2777", "#ea580c", "#ca8a04", "#64748b"] as const;

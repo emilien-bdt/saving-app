@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accountIdsOfGroup, groupParam, matchesListFilters, parseTransactionFilters, type TransactionFilters } from "./list-filters";
 
-const none: TransactionFilters = { group: null, accountId: null, categoryId: null, status: null, query: null };
+const none: TransactionFilters = { group: null, accountId: null, categoryId: null, projectId: null, status: null, query: null };
 const interest = { accountId: "matelas", toAccountId: null, categoryId: null, status: "CLEARED" as const, label: "Intérêts", note: null };
 
 describe("matchesListFilters (computed rows)", () => {
@@ -10,6 +10,7 @@ describe("matchesListFilters (computed rows)", () => {
     expect(matchesListFilters(interest, { ...none, accountId: "matelas" })).toBe(true);
     expect(matchesListFilters(interest, { ...none, accountId: "cc" })).toBe(false);
     expect(matchesListFilters(interest, { ...none, categoryId: "courses" })).toBe(false);
+    expect(matchesListFilters(interest, { ...none, projectId: "noel" })).toBe(false);
     expect(matchesListFilters(interest, { ...none, status: "PLANNED" })).toBe(false);
     expect(matchesListFilters(interest, { ...none, query: "interet" })).toBe(true);
     expect(matchesListFilters(interest, { ...none, query: "auchan" })).toBe(false);

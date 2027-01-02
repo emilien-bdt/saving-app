@@ -20,6 +20,33 @@ export type Release = {
 
 export const releases: readonly Release[] = [
   {
+    version: "1.3",
+    date: "2027-01-02",
+    headline: "Catégories à votre main, projets, dépenses partagées",
+    notes: [
+      {
+        moduleId: "finances",
+        title: "Vos propres catégories",
+        text: "Créez, renommez, changez la couleur ou l'icône, ajoutez des sous-catégories, réordonnez ou archivez vos catégories dans Paramètres. Pendant une saisie, « + Nouvelle » crée une catégorie sans quitter la fenêtre.",
+      },
+      {
+        moduleId: "finances",
+        title: "Projets",
+        text: "Rangez une dépense dans un projet (« Noël 2026 », « Vacances »…), en plus de sa catégorie. L'onglet Projets donne ce que chacun a coûté, tous mois confondus, avec le détail par catégorie.",
+      },
+      {
+        moduleId: "finances",
+        title: "Ranger plusieurs opérations d'un coup",
+        text: "Dans le journal, « Sélectionner » permet de choisir plusieurs opérations pour les mettre dans un projet ou changer leur catégorie, avec « Annuler ». Le journal se filtre aussi par projet.",
+      },
+      {
+        moduleId: "finances",
+        title: "Dépenses partagées",
+        text: "Tout en bas d'Analyse, « Dépenses partagées » : choisissez avec qui, cochez ce que vous partagez à 50/50 (une catégorie entière ou une dépense précise) et voyez la part de l'autre depuis son dernier remboursement. Rien ne change dans vos comptes.",
+      },
+    ],
+  },
+  {
     version: "1.2",
     date: "2026-12-24",
     headline: "Accueil en porte de frigo, Finances repensées",

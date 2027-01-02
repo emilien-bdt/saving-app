@@ -71,7 +71,7 @@ describe("transaction form", () => {
   });
 
   it("keeps the context for the next entry", () => {
-    const filled = { ...empty, type: "INCOME" as const, amount: "12", label: "Papa", note: "x", categoryId: "apports", date: "2026-11-01" };
+    const filled = { ...empty, type: "INCOME" as const, amount: "12", label: "Papa", note: "x", categoryId: "apports", projectId: "noel", date: "2026-11-01" };
     expect(valuesForNextEntry(filled)).toEqual({ ...filled, amount: "", label: "", note: "", categoryId: null });
   });
 
@@ -87,9 +87,11 @@ describe("transaction form", () => {
       accountId: "cc",
       toAccountId: null,
       categoryId: "courses",
+      projectId: null,
     });
-    expect(formValuesToInput({ ...empty, type: "TRANSFER", categoryId: "courses", toAccountId: "la" })).toMatchObject({
+    expect(formValuesToInput({ ...empty, type: "TRANSFER", categoryId: "courses", projectId: "noel", toAccountId: "la" })).toMatchObject({
       categoryId: null,
+      projectId: null,
       toAccountId: "la",
     });
   });

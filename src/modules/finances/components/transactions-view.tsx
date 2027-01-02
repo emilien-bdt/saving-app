@@ -1,13 +1,17 @@
 "use client";
 
-import { Check, Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check, ListChecks, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useMemo, useState, useTransition } from "react";
+import { formatCents } from "@/shared/lib/money";
 import { todayIso } from "@/shared/lib/today";
+import { assignProject } from "../actions/transactions";
 import type { TransactionView } from "../domain/list-filters";
 import type { TransactionFormValues } from "../domain/transaction-form";
-import { clearingProgress, groupByDay, groupByLabel, withEmptyDays } from "../domain/transaction-list";
-import type { TransactionFormOptions, TransactionItem } from "../view-models";
+import { clearingProgress, groupByDay, groupByLabel, signedAmountCents, withEmptyDays } from "../domain/transaction-list";
+import type { ProjectOption, TransactionFormOptions, TransactionItem } from "../view-models";
 import { formatDayHeading, formatSignedCents, formatTransactionAmount } from "./format";
+import { FileSheet } from "./file-sheet";
 import { QuickEntry } from "./quick-entry";
 import { TransactionEditor } from "./transaction-editor";
 import { TransactionRow } from "./transaction-row";
@@ -15,6 +19,9 @@ import { TransactionRow } from "./transaction-row";
 type Props = {
   transactions: TransactionItem[];
   view: TransactionView;
+  viewToggle: ReactNode;
+  /** Project being filled from its page: opens in selection mode, the ticked operations go in it. */
+  fileInto: ProjectOption | null;
   options: TransactionFormOptions;
   /** Date proposed for a new entry (today, or the 1st of the displayed month). */
   defaultDate: string;
@@ -30,11 +37,18 @@ type Props = {
 
 type EditorState = { key: number; transaction: TransactionItem | null; initialValues?: Partial<TransactionFormValues> };
 
-export function TransactionsView({ transactions, view, options, defaultDate, clearing, month, everyDay, quickAccountId }: Props) {
+export function TransactionsView({ transactions, view, viewToggle, fileInto, options, defaultDate, clearing, month, everyDay, quickAccountId }: Props) {
   const [editor, setEditor] = useState<EditorState | null>(null);
   // Day whose quick line is open ("AAAA-MM-JJ").
   const [quickDate, setQuickDate] = useState<string | null>(null);
   const [quickDraft, setQuickDraft] = useState<TransactionFormValues | undefined>(undefined);
+  // Operations ticked to be filed together; kept when the month or the filters change.
+  const [selected, setSelected] = useState<ReadonlyMap<string, TransactionItem> | null>(() => (fileInto ? new Map() : null));
+  const [filing, setFiling] = useState(false);
+  const [done, setDone] = useState<{ message: string; undo: () => Promise<string | null> } | null>(null);
+  const [selectionError, setSelectionError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const open = (transaction: TransactionItem | null, initialValues?: Partial<TransactionFormValues>) =>
     setEditor((previous) => ({ key: (previous?.key ?? 0) + 1, transaction, initialValues }));
 
@@ -44,13 +58,16 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
     [options.categories],
   );
 
+  const projects = useMemo(() => new Map(options.projects.map((project) => [project.id, project])), [options.projects]);
+
   const today = todayIso();
+  const selecting = selected !== null;
   const progress = useMemo(() => clearingProgress(transactions), [transactions]);
   const listed = clearing ? progress.rest : transactions;
   const days = useMemo(() => {
     const groups = groupByDay(listed);
-    return everyDay ? withEmptyDays(groups, month.param, month.lastDay, today) : groups;
-  }, [listed, everyDay, month.param, month.lastDay, today]);
+    return everyDay && !selecting ? withEmptyDays(groups, month.param, month.lastDay, today) : groups;
+  }, [listed, everyDay, selecting, month.param, month.lastDay, today]);
   const dayKeys = days.flatMap((group) => (group.dateIso ? [group.dateIso] : []));
   const moveQuick = (step: -1 | 1, values: TransactionFormValues) => {
     const next = quickDate ? dayKeys[dayKeys.indexOf(quickDate) + step] : undefined;
@@ -64,6 +81,42 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
   };
   const detailed = view === "detailed";
 
+  const selectable = transactions.filter((transaction) => !transaction.computed && transaction.type !== "TRANSFER");
+  const allSelected = selectable.length > 0 && selectable.every((transaction) => selected?.has(transaction.id));
+  const startSelection = () => {
+    openQuick(null);
+    setDone(null);
+    setSelected(new Map());
+  };
+  const stopSelection = () => {
+    setSelectionError(null);
+    if (fileInto) router.push(`/finances/projets/${fileInto.id}`);
+    else setSelected(null);
+  };
+  const toggleAll = () => {
+    const next = new Map(selected ?? []);
+    for (const transaction of selectable) {
+      if (allSelected) next.delete(transaction.id);
+      else next.set(transaction.id, transaction);
+    }
+    setSelected(next);
+  };
+  const toggle = (transaction: TransactionItem) => {
+    const next = new Map(selected ?? []);
+    if (!next.delete(transaction.id)) next.set(transaction.id, transaction);
+    setSelected(next);
+  };
+  const selectedItems = [...(selected?.values() ?? [])];
+  const selectedCents = selectedItems.reduce((sum, item) => sum + signedAmountCents(item), 0);
+  const fileSelection = () => {
+    if (!fileInto) return setFiling(true);
+    startTransition(async () => {
+      const result = await assignProject(selectedItems.map((item) => item.id), fileInto.id);
+      if (result.ok) router.push(`/finances/projets/${fileInto.id}`);
+      else setSelectionError(result.error);
+    });
+  };
+
   const row = (transaction: TransactionItem, showDate = false) => (
     <TransactionRow
       key={transaction.id}
@@ -72,14 +125,53 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
       account={accounts.get(transaction.accountId)}
       toAccount={transaction.toAccountId ? accounts.get(transaction.toAccountId) : undefined}
       category={transaction.categoryId ? categories.get(transaction.categoryId) : undefined}
+      project={transaction.projectId ? projects.get(transaction.projectId) : undefined}
+      selection={selected && !transaction.computed ? { checked: selected.has(transaction.id), onToggle: () => toggle(transaction) } : undefined}
       showAccount={transaction.accountId !== options.defaultAccountId}
       onOpen={() => open(transaction)}
     />
   );
 
   return (
-    <div className="space-y-4">
-      {transactions.length === 0 && !(everyDay && detailed) ? (
+    <div className={`space-y-4 ${selecting ? "pb-20" : ""}`}>
+      <div className="flex min-h-9 items-center justify-between gap-2">
+        {selecting ? (
+          <button
+            type="button"
+            disabled={selectable.length === 0}
+            onClick={toggleAll}
+            className="inline-flex h-9 items-center rounded-lg px-2 text-[14px] font-semibold text-primary active:opacity-60 disabled:opacity-40"
+          >
+            {allSelected ? "Tout désélectionner" : "Tout sélectionner"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={selectable.length === 0}
+            onClick={startSelection}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[14px] font-semibold text-primary active:opacity-60 disabled:opacity-40"
+          >
+            <ListChecks className="size-4" aria-hidden />
+            Sélectionner
+          </button>
+        )}
+        <div>{viewToggle}</div>
+      </div>
+
+      {selecting && fileInto ? (
+        <p className="px-2 text-[14px] text-muted-foreground">
+          Touche les opérations à ranger dans <span className="font-semibold text-foreground">{fileInto.name}</span>. Tu peux changer de mois et de
+          filtres, ta sélection est gardée.
+        </p>
+      ) : null}
+
+      {selectionError ? (
+        <p role="alert" className="px-2 text-sm text-destructive">
+          {selectionError}
+        </p>
+      ) : null}
+
+      {transactions.length === 0 && (selecting || !(everyDay && detailed)) ? (
         <div className="rounded-2xl border border-dashed border-input p-8 text-center text-muted-foreground">
           <p>Aucune opération.</p>
           <button type="button" onClick={() => open(null)} className="mt-2 text-[15px] font-medium text-primary">
@@ -142,7 +234,7 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
             const { dateIso } = group;
             const heading = dateIso ? formatDayHeading(dateIso) : "Plusieurs jours dans le mois";
             const quick = dateIso !== null && quickDate === dateIso;
-            const toggle = (
+            const toggleQuick = (
               <button
                 type="button"
                 aria-label={quick ? "Fermer la saisie rapide" : `Ajouter une opération le ${heading.toLowerCase()}`}
@@ -183,7 +275,7 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
                     {dateIso === today ? " · aujourd'hui" : ""}
                   </h3>
                   <span className="cockpit-caption shrink-0 tabular-nums">{group.netCents !== 0 ? formatSignedCents(group.netCents) : null}</span>
-                  {dateIso ? toggle : null}
+                  {dateIso && !selecting ? toggleQuick : null}
                 </div>
                 {quick && quickAccountId ? (
                   <div className={group.items.length > 0 ? "mb-2" : ""}>
@@ -240,6 +332,69 @@ export function TransactionsView({ transactions, view, options, defaultDate, cle
           })}
         </ul>
       )}
+
+      {selecting ? (
+        <div className="fixed inset-x-0 bottom-[calc(3.25rem+env(safe-area-inset-bottom)+0.5rem)] z-20 px-3 sm:bottom-6">
+          <div className="mx-auto flex max-w-lg items-center gap-2 rounded-2xl border bg-popover p-2 pl-4 shadow-xl" role="toolbar" aria-label="Sélection">
+            <p className="min-w-0 flex-1 leading-tight" aria-live="polite">
+              <span className="block truncate text-[14px] font-bold">
+                {selectedItems.length === 0 ? "Rien de choisi" : `${selectedItems.length} choisie${selectedItems.length > 1 ? "s" : ""}`}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground tabular-nums">{formatCents(Math.abs(selectedCents))}</span>
+            </p>
+            <button type="button" onClick={stopSelection} className="h-11 shrink-0 rounded-xl px-3 text-[15px] font-medium text-muted-foreground active:opacity-60">
+              Annuler
+            </button>
+            <button
+              type="button"
+              disabled={selectedItems.length === 0 || pending}
+              onClick={fileSelection}
+              className="h-11 shrink-0 rounded-xl bg-primary px-5 text-[15px] font-bold text-primary-foreground active:opacity-70 disabled:opacity-40"
+            >
+              {pending ? "…" : "Ranger"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {done ? (
+        <div className="fixed inset-x-0 bottom-[calc(3.25rem+env(safe-area-inset-bottom)+0.5rem)] z-20 px-3 sm:bottom-6">
+          <div role="status" className="mx-auto flex max-w-lg items-center gap-1 rounded-2xl border bg-popover p-2 pl-4 text-[14px] font-medium shadow-xl">
+            <Check className="mr-1 size-4 shrink-0 text-positive" strokeWidth={3} aria-hidden />
+          <span className="min-w-0 flex-1">{done.message}</span>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                const error = await done.undo();
+                if (error) setSelectionError(error);
+                setDone(null);
+              })
+            }
+            className="h-9 shrink-0 rounded-lg px-2 font-semibold text-primary active:opacity-60"
+          >
+            Annuler
+          </button>
+          <button type="button" aria-label="Fermer" onClick={() => setDone(null)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg active:opacity-60">
+            <X className="size-4" aria-hidden />
+          </button>
+          </div>
+        </div>
+      ) : null}
+
+      {filing ? (
+        <FileSheet
+          items={selectedItems}
+          options={options}
+          onClose={() => setFiling(false)}
+          onDone={(message, undo) => {
+            setFiling(false);
+            setSelected(null);
+            setDone({ message, undo });
+          }}
+        />
+      ) : null}
 
       {editor ? (
         <TransactionEditor

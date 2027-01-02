@@ -12,7 +12,7 @@ export async function setupFinancesForUser(userId: string): Promise<void> {
         const parentId = parentKey ? (ids.get(parentKey) ?? null) : null;
         const sortOrder = siblings.get(parentId ?? "root") ?? 0;
         siblings.set(parentId ?? "root", sortOrder + 1);
-        const created = await tx.category.create({ data: { ...category, userId, parentId, sortOrder }, select: { id: true } });
+        const created = await tx.category.create({ data: { ...category, defaultKey: key, userId, parentId, sortOrder }, select: { id: true } });
         ids.set(key, created.id);
       }
     }

@@ -5,13 +5,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { TransactionFilters as Filters } from "../domain/list-filters";
 import { statusParam } from "../domain/list-filters";
-import type { AccountOption, CategoryOption } from "../view-models";
+import type { AccountOption, CategoryOption, ProjectOption } from "../view-models";
 
-const selectClass = "h-9 min-w-0 flex-1 rounded-[10px] bg-card px-2 text-[15px] outline-none sm:w-40 sm:flex-none";
+const selectClass = "h-9 min-w-0 flex-1 rounded-[10px] bg-card px-2 text-[15px] outline-none sm:basis-36";
 
-type Props = { filters: Filters; accounts: AccountOption[]; categories: CategoryOption[] };
+type Props = { filters: Filters; accounts: AccountOption[]; categories: CategoryOption[]; projects: ProjectOption[] };
 
-export function TransactionFilters({ filters, accounts, categories }: Props) {
+export function TransactionFilters({ filters, accounts, categories, projects }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,12 +41,12 @@ export function TransactionFilters({ filters, accounts, categories }: Props) {
 
   const topCategories = categories.filter((category) => !category.parentId);
   const childrenOf = (id: string) => categories.filter((category) => category.parentId === id);
-  const active = Boolean(filters.accountId || filters.categoryId || filters.status || filters.query);
+  const active = Boolean(filters.accountId || filters.categoryId || filters.projectId || filters.status || filters.query);
 
-  const activeSelects = [filters.accountId, filters.categoryId, filters.status].filter(Boolean).length;
+  const activeSelects = [filters.accountId, filters.categoryId, filters.projectId, filters.status].filter(Boolean).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+    <div className="flex flex-wrap items-center gap-2">
       <label className="relative min-w-0 flex-1">
         <span className="sr-only">Rechercher</span>
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -67,7 +67,7 @@ export function TransactionFilters({ filters, accounts, categories }: Props) {
         <SlidersHorizontal className="size-4" aria-hidden />
         Filtres{activeSelects > 0 ? ` (${activeSelects})` : ""}
       </button>
-      <div className={`${showFilters ? "flex" : "hidden"} w-full flex-wrap gap-2 sm:flex sm:w-auto sm:flex-nowrap`}>
+      <div className={`${showFilters ? "grid" : "hidden"} order-last w-full grid-cols-2 gap-2 sm:flex`}>
       <select
         aria-label="Compte"
         className={selectClass}
@@ -96,19 +96,37 @@ export function TransactionFilters({ filters, accounts, categories }: Props) {
               {childrenOf(category.id).map((child) => (
                 <option key={child.id} value={child.id}>
                   {child.name}
+                  {child.archived ? " (archivée)" : ""}
                 </option>
               ))}
             </optgroup>
           ) : (
             <option key={category.id} value={category.id}>
               {category.name}
+              {category.archived ? " (archivée)" : ""}
             </option>
           ),
         )}
       </select>
+      {projects.length > 0 ? (
+        <select
+          aria-label="Projet"
+          className={selectClass}
+          value={filters.projectId ?? ""}
+          onChange={(event) => update({ projet: event.target.value || null })}
+        >
+          <option value="">Tous les projets</option>
+          {projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+              {project.archived ? " (terminé)" : ""}
+            </option>
+          ))}
+        </select>
+      ) : null}
       <select
         aria-label="Statut"
-        className={`${selectClass} sm:w-28`}
+        className={selectClass}
         value={filters.status ? statusParam(filters.status) : ""}
         onChange={(event) => update({ statut: event.target.value || null })}
       >
@@ -122,7 +140,7 @@ export function TransactionFilters({ filters, accounts, categories }: Props) {
           type="button"
           onClick={() => {
             setQuery("");
-            update({ compte: null, categorie: null, statut: null, q: null });
+            update({ compte: null, categorie: null, projet: null, statut: null, q: null });
           }}
           className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-[15px] text-primary hover:bg-muted"
         >

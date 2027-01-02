@@ -81,6 +81,9 @@ export async function AccountsPage({ searchParams }: Props) {
     account: (id: string) => hrefWith({ bloc: null, compte: filters.accountId === id ? null : id }),
   };
 
+  // « Depuis le journal » on a project: operations are ticked here, then filed in it.
+  const fileInto = options.projects.find((project) => project.id === params.ranger) ?? null;
+
   const selectedLine = dashboard.groups.find((line) => isGroupSelected(line, filters));
   const selectedName = filters.accountId
     ? (options.accounts.find((account) => account.id === filters.accountId)?.name ?? null)
@@ -139,19 +142,18 @@ export async function AccountsPage({ searchParams }: Props) {
             </span>
           </header>
           <JournalBar watchId={RAIL_ID} compact={<GroupChips dashboard={dashboard} filters={filters} hrefs={hrefs} />}>
-            <TransactionFilters filters={filters} accounts={options.accounts} categories={options.categories} />
+            <TransactionFilters filters={filters} accounts={options.accounts} categories={options.categories} projects={options.projects} />
           </JournalBar>
-          <div className="flex justify-end">
-            <ViewToggle view={view} />
-          </div>
           <TransactionsView
             transactions={transactions}
             view={view}
+            viewToggle={<ViewToggle view={view} />}
+            fileInto={fileInto}
             options={options}
             defaultDate={defaultDate}
             clearing={filters.status === null}
             month={{ param: monthParam, lastDay: lastDayOfMonth(month) }}
-            everyDay={!filters.group && !filters.accountId && !filters.categoryId && !filters.status && !filters.query}
+            everyDay={!filters.group && !filters.accountId && !filters.categoryId && !filters.projectId && !filters.status && !filters.query}
             quickAccountId={filters.accountId ?? options.defaultAccountId}
           />
         </section>

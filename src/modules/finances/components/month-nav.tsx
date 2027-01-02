@@ -19,7 +19,7 @@ export function MonthNav({ month, currentMonth, params }: Props) {
     "relative inline-flex size-9 items-center justify-center rounded-full bg-card text-primary after:absolute after:-inset-1 active:opacity-60";
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <Link href={href(addMonths(month, -1))} className={linkClass} aria-label="Mois précédent">
         <ChevronLeft className="size-5" aria-hidden />
       </Link>

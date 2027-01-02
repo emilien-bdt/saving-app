@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 23/12/2026, **version 1.2** : Finances en « Portefeuille » style Cockpit avec saisie rapide dans le journal, Accueil en porte de frigo).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 02/01/2027, **version 1.3** : catégories modifiables, projets, dépenses partagées).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -12,8 +12,8 @@
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Version | **1.2** (24/12/2026, `package.json`) : rassemble les PR 6 (Finances Portefeuille + saisie rapide) et 7 (Accueil porte de frigo) ; nouveautés dans `src/modules/hub/whats-new.ts` (mot aimanté sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages). 1.1 (21/12/2026) : PR 1 à 4 |
-| Tests | 328 tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.3** (02/01/2027, `package.json`) : rassemble les PR 10 (catégories modifiables et projets) et 11 (dépenses partagées) ; nouveautés dans `src/modules/hub/whats-new.ts`. 1.2 (24/12/2026) : PR 6 et 7 ; 1.1 (21/12/2026) : PR 1 à 4 |
+| Tests | 350 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -48,7 +48,8 @@
 - Une carte par bloc **Courant / Épargne / Pockets** : solde, courbe sur 12 mois, prévu fin de mois (ou évolution depuis le début du mois), détail par compte quand il y en a plusieurs. À faire défiler sur iPhone, en colonne sur ordinateur.
 - Toucher une carte affiche **son journal juste dessous** (`?bloc=`), toucher un compte de la carte le sien (`?compte=`) ; « Tous les comptes » revient à tout.
 - **À pointer** en tête du journal : opérations prévues du mois, avancement « n sur m pointées », impact sur le solde ; **cocher** la pastille ou **balayer la ligne vers la droite** (iPhone) pour pointer.
-- Journal du mois par jour (vue Détaillée) ou par libellé (Groupée, choix mémorisé) ; recherche, filtres compte / catégorie / statut ; toucher une ligne pour la modifier ou la supprimer ; ligne calculée **Intérêts** par compte d'épargne.
+- **Sélectionner** : cocher plusieurs opérations (« Tout sélectionner » prend la liste filtrée, la sélection reste en changeant de mois), puis **Ranger** dans un projet ou changer leur catégorie d'un coup ; « Annuler » remet tout comme avant.
+- Journal du mois par jour (vue Détaillée) ou par libellé (Groupée, choix mémorisé) ; recherche, filtres compte / catégorie / projet / statut ; toucher une ligne pour la modifier ou la supprimer ; ligne calculée **Intérêts** par compte d'épargne.
 - iPhone : en défilant, les trois soldes restent en haut avec la recherche. Ordinateur large : jauge du mois et « où part l'argent » dans une troisième colonne.
 - L'ancienne adresse `/finances/transactions` redirige ici.
 
@@ -58,6 +59,12 @@
 - « Où part l'argent » : barres par catégorie avec un repère à la moyenne des 6 mois précédents ; clic → journal filtré.
 - Comptes en trois blocs (début du mois, évolution, prévu), évolution 12 mois, apports, virements internes, plus gros postes.
 - Intérêts journaliers inclus dans les soldes, la tendance et les apports.
+
+### Projets — `/finances/projets` (étape 30)
+- Un **projet** réunit les dépenses d'une occasion (Noël 2026, vacances, travaux), quels que soient leur catégorie et leur mois ; une opération a au plus un projet, facultatif, en plus de sa catégorie. Les virements n'en ont pas.
+- Liste : coût de chaque projet, période, répartition par catégorie ; projets terminés en dessous.
+- Page d'un projet : coût (dépenses − revenus rangés dedans, prévu compris), barres par catégorie (toucher une catégorie filtre la liste), opérations par mois, **+ Dépense** (projet déjà choisi), **Depuis le journal** (cocher des opérations déjà saisies puis « Ranger »), modifier / terminer / supprimer (les opérations restent).
+- Saisie : puces Projet dans le formulaire « + » et icône dans la ligne rapide ; « + Nouvelle » (catégorie) et « + Nouveau » (projet) créent sans quitter la saisie.
 
 ### Saisie rapide dans le journal
 - Un **« + » sur chaque jour** du journal (vue Détaillée) ; sans filtre, **tous les jours du mois** sont listés, ceux sans opération en ligne fine pointillée (jusqu'à aujourd'hui pour le mois en cours).
@@ -88,11 +95,16 @@
 - **Derniers imports** : « Annuler » supprime les opérations ajoutées par cet import (les saisies reconnues restent pointées).
 - Fichier lu en UTF-8, sinon Windows-1252.
 
+### Dépenses partagées — `/finances/analyse/partage`
+- Dernière ligne d'Analyse, sans montant. Première ouverture : prénom et date de début, puis cases à cocher (catégorie entière ou dépense précise, recherche, enregistré à chaque appui).
+- Sa moitié depuis le dernier remboursement, détail dépliable par catégorie ou libellé, « … a remboursé » (tout ou partie, date), remboursements supprimables ; prénom, date de début et arrêt du partage sous les cases.
+
 ### Paramètres — `/finances/parametres`
 - **Comptes** : ajouter un compte (courant, épargne) ou un pocket, renommer, couleur, icône, archiver / désarchiver, supprimer s'il n'a jamais servi, ordre ↑↓. Un nouveau compte démarre à 0 €.
 - **Intérêts journaliers** (comptes d'épargne) : historique des taux « à partir du », ajout ou suppression même dans le passé ; taux en cours affiché dans la liste.
 - Lien vers l'import d'un relevé bancaire.
-- Catégories (**lecture seule** pour l'instant), déconnexion.
+- **Catégories** : ajouter, renommer, couleur, icône, ranger dans une autre (un niveau), ordre ↑↓, archiver / désarchiver, supprimer si jamais utilisée. Une catégorie divisée n'est plus proposée à la saisie, sauf si elle a déjà ses propres opérations. Une catégorie de départ renommée reste reconnue par les imports (`defaultKey`).
+- Déconnexion.
 
 ### To do — `/todo` (façon Microsoft To Do, étapes 23a-23d)
 - **Style Post-it** (étape 24, choisi le 21/12/2026) : fond de liège, une tâche = un papier collé à la couleur de sa liste (jaune sans liste), titres à la main (Kalam), clair et sombre ; `components/postit.css`, aucune donnée touchée.
@@ -143,7 +155,7 @@ D. **Finitions par module** : ~~Finances repensé pour l'iPhone~~ (fait le 23/12
 0. **Valider à l'écran** l'Accueil et To do (Repas validé le 24/11/2026).
 0 bis. **Repas** : remplir les quantités pour 2 dans Plats (les suggestions Excel n'en ont souvent pas) et les conditionnements des ingrédients ; garder les fusions de plats lors d'un réimport.
 1. **Budgets** : un montant par catégorie (valable à partir d'un mois), écran Paramètres › Budgets avec proposition = moyenne 6 mois, consommé / reste / projection dans Analyse.
-2. **Catégories modifiables** : nom, couleur, icône, sous-catégories.
+2. ~~**Catégories modifiables**~~ (étape 30).
 3. **Récurrences** : Paramètres › Récurrences, génération des opérations prévues en début de mois (le modèle `RecurringRule` existe déjà en base).
 4. **Vue annuelle** (remplace l'onglet `stats` de l'Excel).
 6. Plus tard : budgets par catégorie (modèle « enveloppes », écarté pour l'instant), To do : pièces jointes, Repas : option Gemini (gratuit), envoi des invitations par email, chiffrement des données perso, quitter un foyer avec une copie.
@@ -152,7 +164,6 @@ D. **Finitions par module** : ~~Finances repensé pour l'iPhone~~ (fait le 23/12
 
 - Pas de mode hors ligne.
 - Les montants négatifs ne sont pas saisissables (un remboursement = un revenu).
-- Les catégories ne se modifient pas encore depuis l'app (seulement via `npm run db:studio`).
 - Le solde initial d'un compte ne se modifie pas (choix) : on corrige par une opération ou un virement.
 - Intérêts : base 365 jours (années bissextiles comprises), avant impôts ; un écart de quelques centimes avec Revolut reste possible (Revolut verse des intérêts nets de frais : les lignes « Intérêts » des relevés ne sont pas importées).
 - Reprise d'historique : sur un compte d'épargne à intérêts calculés par l'app, les intérêts réels versés avant la dernière date du relevé sont absorbés dans le solde initial (écart possible ensuite). Sur l'export BoursoBank réel, le solde initial obtenu au 25/06/2021 est de −59,71 € (opérations du premier jour absentes de l'export) ; le solde au 30/10/2026 est juste.
@@ -211,3 +222,6 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 28 | — | Accueil « porte de frigo » (`src/modules/hub/fridge.css`, objets du registre, courses cochables, « + » commun `quickAdds`), barre de navigation harmonisée, sans migration |
 | 1.2 | — | **Version 1.2** : fusion des PR 6 et 7, fenêtre « Dépense » de l'Accueil au style Cockpit, nouveautés 1.2, « Il y a 3 j » ne se coupe plus avant le « j » sur les post-it |
 | 29 | — | Nouveau logo : bouée rouge et blanche sur bleu nuit (icône iPhone, onglet, app installée), à la place de l'étoile |
+| 30 | — | Finances : catégories modifiables (Paramètres et pendant la saisie), projets (« Noël 2026 »), rangement de plusieurs opérations d'un coup ; migration additive `20270102000000_finances_projects` |
+| 31 | — | Finances : dépenses partagées 50/50 (ligne en bas d'Analyse, cases à cocher, remboursements), migration additive `20270102010000_finances_share` |
+| 1.3 | — | **Version 1.3** : fusion des PR 10 et 11 (migrations `20270102000000_finances_projects` puis `20270102010000_finances_share`, vérifiées ensemble sur une base remplie : opérations, comptes et catégories identiques), nouveautés 1.3 |

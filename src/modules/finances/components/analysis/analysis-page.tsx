@@ -8,6 +8,7 @@ import { AccountsCard } from "./accounts-card";
 import { ExpensesCard } from "./expenses-card";
 import { HistoryChart } from "./history-chart";
 import { KpiCards } from "./kpi-cards";
+import { ShareLink } from "../share/share-link";
 import { MonthGauge } from "./month-gauge";
 import { IncomesCard, PlannedCard, TopMerchantsCard, TransfersCard } from "./side-cards";
 
@@ -43,6 +44,7 @@ export async function AnalysisPage({ searchParams }: Props) {
           <TopMerchantsCard dashboard={dashboard} />
         </div>
       </div>
+      <ShareLink />
     </main>
   );
 }

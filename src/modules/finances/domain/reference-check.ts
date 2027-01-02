@@ -2,11 +2,12 @@ import type { CategoryKind, TransactionType } from "./types";
 
 export type ReferencedAccount = { id: string; archived: boolean };
 export type ReferencedCategory = { id: string; kind: CategoryKind; archived: boolean };
+export type ReferencedProject = { id: string; archived: boolean };
 
-export type ReferenceIssue = { field: "accountId" | "toAccountId" | "categoryId"; message: string };
+export type ReferenceIssue = { field: "accountId" | "toAccountId" | "categoryId" | "projectId"; message: string };
 
 /**
- * Checks the accounts / category a transaction points to. Archived ones are
+ * Checks the accounts / category / project a transaction points to. Archived ones are
  * refused, except those the edited transaction already used (`keptIds`).
  */
 export function checkReferences(input: {
@@ -14,6 +15,8 @@ export function checkReferences(input: {
   account: ReferencedAccount | null;
   toAccount: ReferencedAccount | null;
   category: ReferencedCategory | null;
+  /** undefined = no project; null = not found. */
+  project?: ReferencedProject | null;
   keptIds?: ReadonlySet<string>;
 }): ReferenceIssue[] {
   const issues: ReferenceIssue[] = [];
@@ -38,5 +41,8 @@ export function checkReferences(input: {
     });
   else if (input.category.archived && !kept(input.category.id))
     issues.push({ field: "categoryId", message: "Cette catégorie est archivée" });
+  if (input.project === null) issues.push({ field: "projectId", message: "Projet introuvable" });
+  else if (input.project?.archived && !kept(input.project.id))
+    issues.push({ field: "projectId", message: "Ce projet est terminé" });
   return issues;
 }

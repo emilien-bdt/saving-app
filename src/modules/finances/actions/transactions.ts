@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSession } from "@/shared/auth/server";
+import { getCategoryStates } from "../data/categories";
+import { getProjectStates } from "../data/projects";
 import * as repository from "../data/transactions";
 import { checkReferences } from "../domain/reference-check";
 import { TRANSACTION_STATUSES } from "../domain/types";
@@ -41,7 +43,7 @@ export async function saveTransaction(id: string | null, input: TransactionInput
   if (transactionId && !existing) return failure("Cette transaction n'existe plus");
 
   const keptIds = new Set(
-    [existing?.accountId, existing?.toAccountId, existing?.categoryId].filter((value): value is string => Boolean(value)),
+    [existing?.accountId, existing?.toAccountId, existing?.categoryId, existing?.projectId].filter((value): value is string => Boolean(value)),
   );
   const issues = checkReferences({ type: data.type, ...(await repository.findReferences(data)), keptIds });
   if (issues.length > 0) {
@@ -76,6 +78,36 @@ export async function setTransactionStatus(id: string, status: string): Promise<
   if (!(await repository.setTransactionStatus(parsedId.data, parsedStatus.data))) {
     return failure("Cette transaction n'existe plus");
   }
+  revalidateFinances();
+  return { ok: true };
+}
+
+const idsSchema = z.array(idSchema).min(1, "Choisis au moins une opération").max(1000, "Trop d'opérations d'un coup");
+
+/** Files several operations in a project at once (null = takes them out of their project). */
+export async function assignProject(ids: string[], projectId: string | null): Promise<ActionResult> {
+  await requireSession();
+  const parsedIds = idsSchema.safeParse(ids);
+  const parsedProject = idSchema.nullable().safeParse(projectId);
+  if (!parsedIds.success) return failure(parsedIds.error.issues[0]?.message ?? "Requête invalide");
+  if (!parsedProject.success) return failure("Requête invalide");
+  if (parsedProject.data !== null && !(await getProjectStates()).some((project) => project.id === parsedProject.data)) {
+    return failure("Ce projet n'existe plus");
+  }
+  await repository.assignProject(parsedIds.data, parsedProject.data);
+  revalidateFinances();
+  return { ok: true };
+}
+
+/** Changes the category of several operations at once (an archived one is accepted: « Annuler » puts back the former category). */
+export async function assignCategory(ids: string[], categoryId: string): Promise<ActionResult> {
+  await requireSession();
+  const parsedIds = idsSchema.safeParse(ids);
+  const parsedCategory = idSchema.safeParse(categoryId);
+  if (!parsedIds.success) return failure(parsedIds.error.issues[0]?.message ?? "Requête invalide");
+  const category = (await getCategoryStates()).find((candidate) => candidate.id === parsedCategory.data);
+  if (!category) return failure("Cette catégorie n'existe plus");
+  await repository.assignCategory(parsedIds.data, category);
   revalidateFinances();
   return { ok: true };
 }

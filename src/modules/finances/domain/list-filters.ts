@@ -7,6 +7,7 @@ export type TransactionFilters = {
   group: AccountGroup | null;
   accountId: string | null;
   categoryId: string | null;
+  projectId: string | null;
   status: TransactionStatus | null;
   query: string | null;
 };
@@ -36,7 +37,7 @@ export function accountIdsOfGroup(
   return accounts.filter((account) => accountGroupOf(account) === group).map((account) => account.id);
 }
 
-/** Reads the list filters from the URL (?bloc=courant|epargne|pockets&compte=…&categorie=…&statut=prevue|pointee&q=…). */
+/** Reads the list filters from the URL (?bloc=courant|epargne|pockets&compte=…&categorie=…&projet=…&statut=prevue|pointee&q=…). */
 export function parseTransactionFilters(params: Params): TransactionFilters {
   const status = first(params.statut);
   const query = first(params.q)?.trim().slice(0, 100);
@@ -45,6 +46,7 @@ export function parseTransactionFilters(params: Params): TransactionFilters {
     group: accountId ? null : (GROUP_PARAMS[first(params.bloc) ?? ""] ?? null),
     accountId,
     categoryId: id(params.categorie),
+    projectId: id(params.projet),
     status: status === "prevue" ? "PLANNED" : status === "pointee" ? "CLEARED" : null,
     query: query ? query : null,
   };
@@ -67,7 +69,7 @@ export const isTransactionStatus = (value: string): value is TransactionStatus =
 
 /** Same filters as the database query, for rows computed by the app (interest). */
 export function matchesListFilters(
-  item: { accountId: string; toAccountId: string | null; categoryId: string | null; status: TransactionStatus; label: string; note: string | null },
+  item: { accountId: string; toAccountId: string | null; categoryId: string | null; projectId?: string | null; status: TransactionStatus; label: string; note: string | null },
   filters: TransactionFilters,
   /** Accounts of `filters.group` (see accountIdsOfGroup). */
   groupAccountIds: readonly string[] = [],
@@ -77,6 +79,7 @@ export function matchesListFilters(
   }
   if (filters.accountId && item.accountId !== filters.accountId && item.toAccountId !== filters.accountId) return false;
   if (filters.categoryId && item.categoryId !== filters.categoryId) return false;
+  if (filters.projectId && item.projectId !== filters.projectId) return false;
   if (filters.status && item.status !== filters.status) return false;
   if (filters.query) {
     const query = normalizeLabel(filters.query);
