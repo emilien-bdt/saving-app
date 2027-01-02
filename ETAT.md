@@ -1,6 +1,6 @@
 # État du site — Save
 
-> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 23/12/2026, **version 1.2** : Finances en « Portefeuille » style Cockpit avec saisie rapide dans le journal, Accueil en porte de frigo).
+> Photo de l'avancement, mise à jour à chaque étape (dernière mise à jour : 02/01/2027, **version 1.3** : catégories modifiables, projets, dépenses partagées).
 > Les règles et décisions sont dans `CLAUDE.md` ; ce fichier dit **où on en est**.
 
 ## En bref
@@ -12,8 +12,8 @@
 | Git | branche `main`, poussée sur GitHub (`emilien-bdt/saving-app`) ; le serveur fait `git pull` |
 | Données | **Base de référence = serveur** (base locale copiée le 24/11/2026 : finances 921 transactions, To do, Repas 524 repas / 171 plats). Saisir en ligne ; ne plus restaurer la base locale sur le serveur. |
 | Chantier en cours | **To do façon Microsoft To Do** (validé le 20/12/2026, étapes 23a → 23e) : 23a-23e faites (migration `20261220230000_todo_smart_lists` à appliquer, aucune donnée modifiée ; clés VAPID à ajouter pour les notifications) ; à valider sur l'iPhone. Avant : **Refonte design iOS + multi-comptes / foyers** (cadré le 24/11/2026) : design (18), photos (19), comptes / foyers (20), import Revolut (21) et BoursoBank (22) faits ; migration 22 à appliquer sur le serveur |
-| Version | **1.2** (24/12/2026, `package.json`) : rassemble les PR 6 (Finances Portefeuille + saisie rapide) et 7 (Accueil porte de frigo) ; nouveautés dans `src/modules/hub/whats-new.ts` (mot aimanté sur l'Accueil jusqu'à ouverture ou fermeture, page `/nouveautes`, ligne dans Réglages). 1.1 (21/12/2026) : PR 1 à 4 |
-| Tests | 328 tests de logique (Vitest), lint et typecheck au vert |
+| Version | **1.3** (02/01/2027, `package.json`) : rassemble les PR 10 (catégories modifiables et projets) et 11 (dépenses partagées) ; nouveautés dans `src/modules/hub/whats-new.ts`. 1.2 (24/12/2026) : PR 6 et 7 ; 1.1 (21/12/2026) : PR 1 à 4 |
+| Tests | 350 tests de logique (Vitest), lint et typecheck au vert |
 
 ## Ce qui fonctionne
 
@@ -224,3 +224,4 @@ Puis http://localhost:3000 — Accueil. En usage réel : https://save.emilienbou
 | 29 | — | Nouveau logo : bouée rouge et blanche sur bleu nuit (icône iPhone, onglet, app installée), à la place de l'étoile |
 | 30 | — | Finances : catégories modifiables (Paramètres et pendant la saisie), projets (« Noël 2026 »), rangement de plusieurs opérations d'un coup ; migration additive `20270102000000_finances_projects` |
 | 31 | — | Finances : dépenses partagées 50/50 (ligne en bas d'Analyse, cases à cocher, remboursements), migration additive `20270102010000_finances_share` |
+| 1.3 | — | **Version 1.3** : fusion des PR 10 et 11 (migrations `20270102000000_finances_projects` puis `20270102010000_finances_share`, vérifiées ensemble sur une base remplie : opérations, comptes et catégories identiques), nouveautés 1.3 |
